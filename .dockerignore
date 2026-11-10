@@ -1,0 +1,34 @@
+# Version control
+.git
+.gitignore
+
+# Docs not needed for the image
+*.md
+LICENSE
+
+# Frontend artifacts & caches
+frontend/node_modules
+frontend/dist
+frontend/.env
+frontend/logs
+frontend/*.log
+
+# Backend artifacts & caches
+backend/target
+backend/surreal_data
+backend/.env
+
+# Local dev databases / scripts output
+surreal_data
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+backend/docker-compose.yml
+
+# Editor / OS noise
+.vscode
+.idea
+.helix
+.aye
+.DS_Store

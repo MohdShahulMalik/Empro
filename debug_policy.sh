@@ -1,4 +1,6 @@
 #!/bin/bash
+# Base URL of the API. Override to test a remote deployment.
+API_BASE="${API_BASE:-http://127.0.0.1:3100/api}"
 
 # Arrays for realistic data
 first_names=("James" "Mary" "John" "Patricia" "Robert" "Jennifer" "Michael" "Linda" "William" "Elizabeth" "David" "Susan" "Joseph" "Jessica" "Thomas" "Sarah" "Charles" "Karen" "Christopher" "Nancy")
@@ -25,7 +27,7 @@ response=$(curl -s -X POST -H "Content-Type: application/json" -d '{
   "name": { "first_name": "'"${first_name}"'", "last_name": "'"${last_name}"'" },
   "email": "'"${email}"'",
   "role": "'"${role}"'"
-}' http://127.0.0.1:3100/employees)
+}' ${API_BASE}/employees)
 
 id=$(echo "${response}" | grep -o '"String":"[^"]*"' | sed 's/"String":"\(.*\)"/\1/')
 echo "Added employee: ${first_name} ${last_name} with ID: ${id}"
@@ -50,4 +52,4 @@ curl -s -X POST -H "Content-Type: application/json" -d '{
   "plan": "'"${policy_plan}"'",
   "status": "'"${policy_status}"'",
   "effective_date": "'"${effective_date}"'"
-}' http://127.0.0.1:3100/policies
+}' ${API_BASE}/policies

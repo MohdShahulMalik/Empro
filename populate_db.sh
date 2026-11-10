@@ -1,4 +1,7 @@
 #!/bin/bash
+# Base URL of the API. Override to seed a remote deployment, e.g.
+# API_BASE=https://empro.onrender.com/api ./populate_db.sh
+API_BASE="${API_BASE:-http://127.0.0.1:3100/api}"
 
 # Arrays for realistic data
 first_names=("James" "Mary" "John" "Patricia" "Robert" "Jennifer" "Michael" "Linda" "William" "Elizabeth" "David" "Susan" "Joseph" "Jessica" "Thomas" "Sarah" "Charles" "Karen" "Christopher" "Nancy")
@@ -31,7 +34,7 @@ do
     "name": { "first_name": "'"${first_name}"'", "last_name": "'"${last_name}"'" },
     "email": "'"${email}"'",
     "role": "'"${role}"'"
-  }' http://127.0.0.1:3100/employees)
+  }' ${API_BASE}/employees)
 
   # Extract the employee ID from the response using grep and sed
   id=$(echo "${response}" | grep -o '"String":"[^"]*"' | sed 's/"String":"\(.*\)"/\1/')
@@ -64,7 +67,7 @@ do
       "plan": "'"${policy_plan}"'",
       "status": "'"${policy_status}"'",
       "effective_date": "'"${effective_date}"'"
-    }' http://127.0.0.1:3100/policies
+    }' ${API_BASE}/policies
   done
 done
 

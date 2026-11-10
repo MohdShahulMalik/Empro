@@ -1,0 +1,67 @@
+# Render Blueprint — deploys the whole app from this repository.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Architecture:
+#   • empro web service — public, built from the root Dockerfile
+#     (React frontend + Rust API, all in one container)
+#   • Database — SurrealDB Cloud (managed). Create an instance at
+#     https://cloud.surrealdb.com/, copy its connection details, and set the
+#     SURREAL_* variables below (or in the Render dashboard).
+#
+# Prefer self-hosting SurrealDB instead? See the commented-out private
+# service at the bottom of this file.
+
+services:
+  - type: web
+    name: empro
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      # From the SurrealDB Cloud dashboard, e.g. wss://abcd1234.surrealdb.cloud
+      - key: SURREAL_URL
+        sync: false
+      - key: SURREAL_USER
+        sync: false
+      - key: SURREAL_PASS
+        sync: false
+      - key: SURREAL_NS
+        sync: false
+      - key: SURREAL_DB
+        sync: false
+      # PORT is injected by Render automatically and read by the app.
+      # STATIC_DIR is baked into the image (/app/static) — see Dockerfile.
+      # CORS is not needed for this same-origin deployment. If you split the
+      # frontend onto another origin, also set:
+      # - key: CORS_ALLOWED_ORIGINS
+      #   value: https://your-frontend-host
+
+# ---------------------------------------------------------------------------
+# Alternative: self-host SurrealDB on Render instead of using SurrealDB Cloud.
+# Uncomment the service below and replace the SURREAL_* envVars of the web
+# service with:
+#     - key: SURREAL_URL
+#       value: empro-surrealdb:8000   # internal network, no public URL
+#     - key: SURREAL_USER
+#       value: root                   # keep in sync with the command below
+#     - key: SURREAL_PASS
+#       value: root                   # keep in sync with the command below
+#     - key: SURREAL_NS
+#       value: empro
+#     - key: SURREAL_DB
+#       value: empro
+# ⚠ The defaults below (root/root) are well-known local-dev credentials —
+#   change them before deploying anything real.
+#
+#   - type: pserv
+#     name: empro-surrealdb
+#     runtime: image
+#     image:
+#       url: surrealdb/surrealdb:v2.3.10
+#     command: start --log info --user root --pass root rocksdb:/data/empro.db
+#     disk:
+#       name: surrealdb-data
+#       mountPath: /data
+#       sizeGB: 1 # minimum; private services + disks require a paid plan
+#     plan: starter
