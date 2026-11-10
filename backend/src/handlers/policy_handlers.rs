@@ -2,11 +2,65 @@ use actix_web::{web, HttpResponse};
 use crate::{
     database::initialize::get_db,
     error::AppError,
-    models::{policy::{Policy, PolicyData, PolicyId}, utils::Count},
+    models::{policy::{Policy, PolicyData, PolicyId, PolicyUpdateData}, utils::Count},
 };
+
+fn validate_policy_data(data: &PolicyData, require_all: bool) -> Result<(), AppError> {
+    let invalid = |field: &str| AppError::IncorrectDataFormat(format!("{field} must not be empty"));
+
+    let require = |value: &Option<String>, field: &str| -> Result<(), AppError> {
+        match value {
+            Some(v) if !v.trim().is_empty() => Ok(()),
+            _ => Err(invalid(field)),
+        }
+    };
+
+    if require_all {
+        if data.name.is_none() {
+            return Err(invalid("name"));
+        }
+        require(&data.plan, "plan")?;
+        require(&data.status, "status")?;
+        require(&data.effective_date, "effective_date")?;
+    }
+
+    // Names are always stored as a first/last pair: never allow either half to be blank.
+    if let Some(name) = &data.name {
+        if name.first_name.trim().is_empty() || name.last_name.trim().is_empty() {
+            return Err(invalid("name"));
+        }
+    }
+
+    Ok(())
+}
+
+fn validate_policy_update(data: &PolicyUpdateData) -> Result<(), AppError> {
+    let invalid = |field: &str| AppError::IncorrectDataFormat(format!("{field} must not be empty"));
+
+    for (value, field) in [
+        (&data.plan, "plan"),
+        (&data.status, "status"),
+        (&data.effective_date, "effective_date"),
+    ] {
+        if let Some(v) = value {
+            if v.trim().is_empty() {
+                return Err(invalid(field));
+            }
+        }
+    }
+
+    if let Some(name) = &data.name {
+        if name.first_name.trim().is_empty() || name.last_name.trim().is_empty() {
+            return Err(invalid("name"));
+        }
+    }
+
+    Ok(())
+}
 
 pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, AppError> {
     let policy_data: PolicyData = policy.into_inner();
+    validate_policy_data(&policy_data, true)?;
     let db = get_db();
 
     let policy_option: Option<Policy> = db.create("policies")
@@ -22,9 +76,13 @@ pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, A
 pub async fn delete_policy(id: web::Path<String>) -> Result<HttpResponse, AppError> {
     let record_id = id.into_inner();
     let db = get_db();
-    let _: Option<Policy> = db.delete(("policies", record_id))
+    let deleted: Option<Policy> = db.delete(("policies", record_id))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+
+    if deleted.is_none() {
+        return Err(AppError::NotExists);
+    }
 
     Ok(HttpResponse::Ok().body("Policy Deleted successfully"))
 }
@@ -40,35 +98,31 @@ pub async fn get_policy() -> Result<HttpResponse, AppError> {
 }
 
 pub async fn get_policy_no() -> Result<HttpResponse, AppError>{
-   let db = get_db();
-   let mut response = db.query("Select count() FROM policies GROUP ALL")
-       .await
-       .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+    let db = get_db();
+    let mut response = db.query("SELECT count() FROM policies GROUP ALL")
+        .await
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
-   let count: Option<i64> = response.take("count")
-       .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
-   let count_response = {
-       if let Some(c) = count {
-           Count {
-               count: c,
-           }
-       }else {
-           Err(AppError::Internal)?
-       }
-   };
+    let count: Option<i64> = response.take("count")
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
-   Ok(HttpResponse::Ok().json(count_response))
+    Ok(HttpResponse::Ok().json(Count { count: count.unwrap_or(0) }))
 }
 
-pub async fn update_policy(policy: web::Json<PolicyData>, id: web::Path<String>) -> Result<HttpResponse, AppError> {
-    let new_policy: PolicyData = policy.into_inner();
+pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<String>) -> Result<HttpResponse, AppError> {
+    let new_policy: PolicyUpdateData = policy.into_inner();
+    validate_policy_update(&new_policy)?;
     let record_id = id.into_inner();
 
     let db = get_db();
-    let _: Option<Policy> = db.update(("policies", record_id))
+    let updated: Option<Policy> = db.update(("policies", record_id))
         .merge(new_policy)
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+
+    if updated.is_none() {
+        return Err(AppError::NotExists);
+    }
 
     Ok(HttpResponse::Ok().body("Successfully updated the policy"))
 }

@@ -19,7 +19,12 @@ pub enum AppError{
 impl ResponseError for AppError {
     fn error_response(&self) -> actix_web::HttpResponse<actix_web::body::BoxBody> {
         match self {
-            AppError::DatabaseError(e) => HttpResponse::InternalServerError().body(format!("Database Error: {e}")),
+            // Log the underlying error server-side, but never leak
+            // database internals (queries, paths, connection details) to clients.
+            AppError::DatabaseError(e) => {
+                eprintln!("Database error: {e}");
+                HttpResponse::InternalServerError().body("An internal database error occurred")
+            }
 
             AppError::Internal => HttpResponse::InternalServerError().body("Some internal error occured"),
 

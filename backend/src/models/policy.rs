@@ -30,3 +30,18 @@ pub struct PolicyData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effective_date: Option<String>,
 }
+
+// Partial payload for PATCH /policies/{id}: every field is optional.
+#[derive(Serialize, Deserialize, Debug)]
+pub struct PolicyUpdateData {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub employee_id: Option<RecordId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<Name>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plan: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub effective_date: Option<String>,
+}

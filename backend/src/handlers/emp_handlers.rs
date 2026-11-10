@@ -5,8 +5,54 @@ use crate::{
     models::{emp::{Employee, EmployeeData, EmployeeId}, utils::Count},
 };
 
+fn validate_employee_data(data: &EmployeeData, require_all: bool) -> Result<(), AppError> {
+    let invalid = |field: &str| AppError::IncorrectDataFormat(format!("{field} must not be empty"));
+
+    if require_all {
+        if data.name.is_none() {
+            return Err(invalid("name"));
+        }
+        match &data.email {
+            Some(email) => {
+                let email = email.trim();
+                if email.is_empty() || !email.contains('@') {
+                    return Err(AppError::IncorrectDataFormat("email must be a valid address".to_string()));
+                }
+            }
+            None => return Err(invalid("email")),
+        }
+        match &data.role {
+            Some(role) if !role.trim().is_empty() => {}
+            _ => return Err(invalid("role")),
+        }
+    }
+
+    // When fields are present they must carry meaningful values.
+    if let Some(email) = &data.email {
+        let email = email.trim();
+        if email.is_empty() || !email.contains('@') {
+            return Err(AppError::IncorrectDataFormat("email must be a valid address".to_string()));
+        }
+    }
+    if let Some(role) = &data.role {
+        if role.trim().is_empty() {
+            return Err(invalid("role"));
+        }
+    }
+
+    // Names are always stored as a first/last pair: never allow either half to be blank.
+    if let Some(name) = &data.name {
+        if name.first_name.trim().is_empty() || name.last_name.trim().is_empty() {
+            return Err(invalid("name"));
+        }
+    }
+
+    Ok(())
+}
+
 pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppError> {
     let emp_data: EmployeeData = emp.into_inner();
+    validate_employee_data(&emp_data, true)?;
     let db = get_db();
 
     let emp_record_option: Option<Employee> = db.create("employees")
@@ -22,9 +68,13 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
 pub async fn delete_emp(id: web::Path<String>) -> Result<HttpResponse, AppError> {
     let record_id = id.into_inner();
     let db = get_db();
-    let _: Option<Employee> = db.delete(("employees", record_id))
+    let deleted: Option<Employee> = db.delete(("employees", record_id))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+
+    if deleted.is_none() {
+        return Err(AppError::NotExists);
+    }
 
     Ok(HttpResponse::Ok().body("Employee Deleted successfully"))
 }
@@ -40,35 +90,31 @@ pub async fn get_emp() -> Result<HttpResponse, AppError> {
 }
 
 pub async fn get_emp_no() -> Result<HttpResponse, AppError>{
-   let db = get_db();
-   let mut response = db.query("Select count() FROM employees GROUP ALL")
-       .await
-       .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+    let db = get_db();
+    let mut response = db.query("SELECT count() FROM employees GROUP ALL")
+        .await
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
-   let count: Option<i64> = response.take("count")
-       .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
-   let count_response = {
-       if let Some(c) = count {
-           Count {
-               count: c,
-           }
-       }else {
-           Err(AppError::Internal)?
-       }
-   };
+    let count: Option<i64> = response.take("count")
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
-   Ok(HttpResponse::Ok().json(count_response))
+    Ok(HttpResponse::Ok().json(Count { count: count.unwrap_or(0) }))
 }
 
 pub async fn update_emp(emp: web::Json<EmployeeData>, id: web::Path<String>) -> Result<HttpResponse, AppError> {
     let new_emp: EmployeeData = emp.into_inner();
+    validate_employee_data(&new_emp, false)?;
     let record_id = id.into_inner();
 
     let db = get_db();
-    let _: Option<Employee> = db.update(("employees", record_id))
+    let updated: Option<Employee> = db.update(("employees", record_id))
         .merge(new_emp)
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+
+    if updated.is_none() {
+        return Err(AppError::NotExists);
+    }
 
     Ok(HttpResponse::Ok().body("Successfully updated the employee"))
 }
