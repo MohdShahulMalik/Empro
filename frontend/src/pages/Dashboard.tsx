@@ -1,9 +1,8 @@
 import clsx from "clsx";
 import "../styles/dashboard.css";
 import styles from "../styles/card.module.css";
-import axios from "axios";
 import { useEffect, useState } from "react";
-import type { CountResponse } from "../types";
+import { employeeApi, policyApi } from "../services/api";
 import "@flaticon/flaticon-uicons/css/all/all.css";
 import Button from "../components/Button";
 import { NavLink } from "react-router-dom";
@@ -15,14 +14,7 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const employeeCountPromise = axios.get<CountResponse>(
-      "http://localhost:3100/employees/count",
-    );
-    const policyCountPromise = axios.get<CountResponse>(
-      "http://localhost:3100/policies/count",
-    );
-
-    Promise.all([employeeCountPromise, policyCountPromise])
+    Promise.all([employeeApi.getCount(), policyApi.getCount()])
       .then(([employeeResponse, policyResponse]) => {
         setTotalEmployees(employeeResponse.data.count);
         setTotalPolicies(policyResponse.data.count);

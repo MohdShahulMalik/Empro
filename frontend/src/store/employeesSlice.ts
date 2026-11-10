@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { Employee, CreateEmployeeData, UpdateEmployeeData } from "../types";
 import { employeeApi } from "../services/api";
+import { getApiErrorMessage } from "../utils/errors";
 
 interface EmployeesState {
   data: Employee[];
@@ -21,8 +22,8 @@ export const fetchEmployees = createAsyncThunk(
     try {
       const response = await employeeApi.getAll();
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to fetch employees");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to fetch employees"));
     }
   }
 );
@@ -36,8 +37,8 @@ export const createEmployee = createAsyncThunk(
         id: response.data.id,
         ...employeeData,
       } as Employee;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to create employee");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to create employee"));
     }
   }
 );
@@ -51,8 +52,8 @@ export const updateEmployeeAsync = createAsyncThunk(
     try {
       await employeeApi.update(id, data);
       return { id, data };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to update employee");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to update employee"));
     }
   }
 );
@@ -63,8 +64,8 @@ export const deleteEmployeeAsync = createAsyncThunk(
     try {
       await employeeApi.delete(id);
       return id;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to delete employee");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to delete employee"));
     }
   }
 );

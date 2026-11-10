@@ -11,6 +11,7 @@ import Header from "../components/Header";
 import Table from "../components/Table";
 import type { Employee } from "../types";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { splitFullName, namesMatch } from "../utils/names";
 import {
   fetchPolicies,
   createPolicy,
@@ -42,20 +43,16 @@ export default function Policies() {
   }, [dispatch]);
 
   const handleAddingPolicies = (formData: Record<string, string>) => {
-    const emp_first_name = formData["0"].split(" ")[0];
-    const emp_last_name = formData["0"].split(" ")[1] || "";
-    const employee = employeesData.find((e: Employee) => {
-      const name = e.name.first_name + e.name.last_name;
-      return name === emp_first_name + emp_last_name;
-    });
+    const employee = employeesData.find((e: Employee) =>
+      namesMatch(formData["0"], e.name.first_name, e.name.last_name)
+    );
 
     if (!employee) {
-      console.log("Error, no employee found");
+      console.error("No employee found matching:", formData["0"]);
       return;
     }
 
-    const first_name = formData["1"].split(" ")[0];
-    const last_name = formData["1"].split(" ")[1] || "";
+    const { first_name, last_name } = splitFullName(formData["1"]);
     
 
     const policyData = {
@@ -74,11 +71,10 @@ export default function Policies() {
   const handleEditingPolicy = (formData: Record<string, string>) => {
     if (editingId === null) return;
 
+    const { first_name, last_name } = splitFullName(formData["1"]);
+
     const data = {
-      name: {
-        first_name: formData["1"].split(" ")[0],
-        last_name: formData["1"].split(" ")[1] || "",
-      },
+      name: { first_name, last_name },
       plan: formData["2"],
       status: formData["3"],
       effective_date: formData["4"],
@@ -95,11 +91,17 @@ export default function Policies() {
     const policy = policiesData.find((p) => p.id.id.String === id);
     if (!policy) return;
 
+    const owner = employeesData.find(
+      (e) => e.id.id.String === policy.employee_id.id.String
+    );
     const initialData = {
-      "0": policy.name.first_name + " " + policy.name.last_name,
-      "1": policy.plan,
-      "2": policy.status,
-      "3": policy.effective_date,
+      "0": owner
+        ? `${owner.name.first_name} ${owner.name.last_name}`
+        : "",
+      "1": `${policy.name.first_name} ${policy.name.last_name}`.trim(),
+      "2": policy.plan,
+      "3": policy.status,
+      "4": policy.effective_date,
     };
     editPolicyModalRef.current?.open(initialData);
   };

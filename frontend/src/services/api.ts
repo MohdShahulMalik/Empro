@@ -11,7 +11,10 @@ import type {
   CountResponse,
 } from "../types";
 
-const API_BASE_URL = "http://localhost:3100";
+// Base URL for the API. Defaults to same-origin "/api" (e.g. when the
+// backend serves the built frontend). Override with VITE_API_URL for
+// split frontend/backend deployments.
+const API_BASE_URL: string = import.meta.env.VITE_API_URL ?? "/api";
 
 const api = axios.create({
   baseURL: API_BASE_URL,

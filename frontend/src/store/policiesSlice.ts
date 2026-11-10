@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { Policy, CreatePolicyData, UpdatePolicyData } from "../types";
 import { policyApi } from "../services/api";
+import { getApiErrorMessage } from "../utils/errors";
 
 interface PoliciesState {
   data: Policy[];
@@ -20,8 +21,8 @@ export const fetchPolicies = createAsyncThunk(
     try {
       const response = await policyApi.getAll();
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to fetch policies");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to fetch policies"));
     }
   }
 );
@@ -33,13 +34,14 @@ export const createPolicy = createAsyncThunk(
       await policyApi.create(policyData);
       dispatch(fetchPolicies());
       return null;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to create policy");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to create policy"));
     }
   }
 );
 
 export const updatePolicyAsync = createAsyncThunk(
+  "policies/update",
   async (
     { id, data }: { id: string; data: UpdatePolicyData },
     { rejectWithValue, dispatch }
@@ -48,8 +50,8 @@ export const updatePolicyAsync = createAsyncThunk(
       await policyApi.update(id, data);
       dispatch(fetchPolicies());
       return { id, data };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to update policy");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to update policy"));
     }
   }
 );
@@ -60,8 +62,8 @@ export const deletePolicyAsync = createAsyncThunk(
     try {
       await policyApi.delete(id);
       return id;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data || "Failed to delete policy");
+    } catch (error: unknown) {
+      return rejectWithValue(getApiErrorMessage(error, "Failed to delete policy"));
     }
   }
 );

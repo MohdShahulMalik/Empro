@@ -13,7 +13,13 @@ interface TableProps {
 
 // Helper function to get nested property values
 function getNestedValue(obj: Employee | Policy, path: string): string {
-  const value = path.split(".").reduce((acc: any, part) => acc && acc[part], obj);
+  const value = path.split(".").reduce<unknown>(
+    (acc, part) =>
+      acc !== null && typeof acc === "object"
+        ? (acc as Record<string, unknown>)[part]
+        : undefined,
+    obj,
+  );
   return value !== undefined && value !== null ? String(value) : "";
 }
 
