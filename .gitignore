@@ -1,6 +1,10 @@
 backend/target
 backend/surreal_data
+# Env files must never be committed (keep the examples)
 backend/.env
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 
 # Logs
 frontend/logs
