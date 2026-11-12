@@ -1,7 +1,10 @@
 #!/bin/bash
 # Base URL of the API. Override to seed a remote deployment, e.g.
 # API_BASE=https://empro.onrender.com/api ./populate_db.sh
+# Number of employees to seed (2 policies are created per employee).
+# Override with e.g. EMPLOYEE_COUNT=25 ./populate_db.sh
 API_BASE="${API_BASE:-http://127.0.0.1:3100/api}"
+EMPLOYEE_COUNT="${EMPLOYEE_COUNT:-100}"
 
 # Arrays for realistic data
 first_names=("James" "Mary" "John" "Patricia" "Robert" "Jennifer" "Michael" "Linda" "William" "Elizabeth" "David" "Susan" "Joseph" "Jessica" "Thomas" "Sarah" "Charles" "Karen" "Christopher" "Nancy")
@@ -20,9 +23,9 @@ get_random() {
   echo "${arr[$RANDOM % ${#arr[@]}]}"
 }
 
-# Add 51 Employees
-echo "Adding 51 employees..."
-for i in {1..51}
+# Add employees
+echo "Adding ${EMPLOYEE_COUNT} employees..."
+for i in $(seq 1 "${EMPLOYEE_COUNT}")
 do
   first_name=$(get_random "${first_names[@]}")
   last_name=$(get_random "${last_names[@]}")
@@ -42,8 +45,8 @@ do
   echo "Added employee: ${first_name} ${last_name}"
 done
 
-# Add 102 Policies (2 for each employee)
-echo "Adding 102 policies..."
+# Add policies (2 for each employee)
+echo "Adding $((EMPLOYEE_COUNT * 2)) policies..."
 for id in "${employee_ids[@]}"
 do
   for j in {1..2}
