@@ -151,7 +151,7 @@ const Modal = forwardRef<ModalHandle, ModalProps>((props, ref) => {
     <dialog
       className={clsx(
         clientClassName,
-        "fixed top-1/2 left-1/2 m-0 max-h-[80vh] w-100 -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg p-6",
+        "fixed top-1/2 left-1/2 m-0 max-h-[85vh] w-[min(28rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg p-6",
       )}
       ref={dialogRef}
     >
@@ -164,7 +164,7 @@ const Modal = forwardRef<ModalHandle, ModalProps>((props, ref) => {
             {renderField(field, index)}
           </div>
         ))}
-        <article className="flex gap-2">
+        <article className="flex flex-wrap gap-2">
           <Button text={buttonText} size="medium" type="submit" />
           <Button
             size="medium"
@@ -206,13 +206,13 @@ const ConfirmModal = forwardRef<ConfirmModalHandle, ConfirmModalProps>(
 
     return (
       <dialog
-        className="fixed top-1/2 left-1/2 m-0 w-96 -translate-x-1/2 -translate-y-1/2 rounded-lg p-6"
+        className="fixed top-1/2 left-1/2 m-0 w-[min(24rem,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-lg p-6"
         ref={dialogRef}
       >
         <h1 className="text-[1.25rem] font-bold">Delete {props.heading}</h1>
         <form className="grid gap-4" onSubmit={handleConfirm}>
           <p>This action cannot be undone</p>
-          <article className="flex gap-2">
+          <article className="flex flex-wrap gap-2">
             <Button
               text="Cancel"
               size="medium"

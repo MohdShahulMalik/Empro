@@ -22,11 +22,11 @@ export default function Header(props: HeaderProps) {
       className={clsx(
         "app-header",
         clientClassName,
-        "flex h-[13svh] w-[90svw] items-center justify-between px-6 py-4 text-foreground",
+        "flex w-full flex-col gap-3 px-4 py-4 text-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:gap-4",
       )}
     >
-      <h1 className="text-3xl font-bold">{props.children}</h1>
-      <div className="flex w-[50%] justify-end gap-5">
+      <h1 className="text-xl font-bold sm:text-2xl lg:text-3xl">{props.children}</h1>
+      <div className="flex w-full flex-wrap items-center gap-2 sm:gap-3 md:w-auto md:justify-end">
         <SearchInput onChange={props.onChange} subject={props.subject}/>
         {props.dropdownOptions &&
           props.onDropdownChange &&

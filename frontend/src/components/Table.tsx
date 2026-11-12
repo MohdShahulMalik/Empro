@@ -62,7 +62,8 @@ export default function Table(props: TableProps) {
   }
 
   return (
-    <table className={clsx(props.className, "w-[90svw] rounded-2xl text-foreground")}>
+    <div className="w-full overflow-x-auto">
+    <table className={clsx(props.className, "w-full md:min-w-[42rem] rounded-2xl text-foreground")}>
       <colgroup>
         {headers.map((header, index) => (
           <col
@@ -75,7 +76,10 @@ export default function Table(props: TableProps) {
       <thead>
         <tr className="border-b bg-surface-800">
           {headers.map((header, index) => (
-            <th key={index} className="text-left px-4 py-2">
+            <th
+              key={index}
+              className={`px-4 py-2 text-left ${index === 0 ? "hidden lg:table-cell" : ""}`}
+            >
               {header.display}
             </th>
           ))}
@@ -88,9 +92,12 @@ export default function Table(props: TableProps) {
           return (
             <tr className="border-b" key={recordId}>
               {headers.map((header, colIndex) => (
-                <td key={colIndex} className="px-4 py-2">
+                <td
+                  key={colIndex}
+                  className={`px-4 py-2 ${colIndex === 0 ? "hidden lg:table-cell" : ""}`}
+                >
                   {header.isAction ? (
-                    <article className="flex gap-1">
+                    <article className="flex flex-wrap gap-1">
                       <Button
                         text="Edit"
                         size="small"
@@ -129,5 +136,6 @@ export default function Table(props: TableProps) {
         })}
       </tbody>
     </table>
+    </div>
   );
 }

@@ -14,7 +14,7 @@ export default function SearchInput(props: SearchInputProps) {
       <input
         type="text"
         placeholder={`Search ${props.subject}...`}
-        className="h-12 rounded-3xl border-3 border-border-2 text-center text-[1.125rem] transition-colors focus:border-transparent focus:ring-3 focus:ring-focus-ring focus:outline-none"
+        className="h-11 w-full rounded-3xl border-3 border-border-2 px-4 text-center text-base transition-colors focus:border-transparent focus:ring-3 focus:ring-focus-ring focus:outline-none sm:h-12 sm:w-56 sm:text-[1.125rem] lg:w-64"
         onChange={props.onChange}
       />
     </div>

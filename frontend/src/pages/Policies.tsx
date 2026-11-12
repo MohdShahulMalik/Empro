@@ -150,7 +150,7 @@ export default function Policies() {
   }
 
   return (
-    <section className="overflow-hidden rounded-4xl border-4 border-border-default bg-surface-700">
+    <section className="w-[min(72rem,94vw)] overflow-hidden rounded-2xl border-2 border-border-default bg-surface-700 sm:rounded-4xl sm:border-4">
       <article>
         <Header
           subject="Policy"
@@ -160,7 +160,7 @@ export default function Policies() {
               size="medium"
               text="Add"
               onClick={handleOpenAddPolicyModal}
-              className="h-[70%] w-[25%]"
+              className="shrink-0"
             />
           }
           dropdownOptions={["Active", "Pending", "Expired"]}

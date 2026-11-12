@@ -29,30 +29,30 @@ export default function Dashboard() {
   }, []);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="p-8 text-center text-foreground">Loading...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div className="p-8 text-center text-red-500">Error: {error}</div>;
   }
 
   return (
     <div
       className={clsx(
-        "grid h-[60svh] w-[80svw] content-center justify-center gap-8 rounded-4xl bg-surface-800",
+        "grid w-[min(72rem,94vw)] content-center justify-center gap-6 rounded-2xl bg-surface-800 p-4 sm:gap-8 sm:rounded-4xl sm:p-8",
       )}
     >
-      <div className={clsx("flex gap-4")}>
+      <div className="flex w-full flex-col gap-4 sm:flex-row sm:gap-6">
         <div
           className={clsx(
-            "flex h-[30svh] w-[35svw] content-center items-center justify-center gap-4 rounded-4xl border-t-4 border-surface-700 border-t-accent bg-surface-700 text-2xl",
+            "flex min-h-[9rem] w-full items-center justify-center gap-4 rounded-2xl border-t-4 border-surface-700 border-t-accent bg-surface-700 p-4 text-lg sm:min-h-[12rem] sm:text-xl xl:text-2xl lg:h-[30svh] sm:rounded-4xl",
             styles["cool-shadow"],
             styles["gradient"],
           )}
         >
           <i
             className={clsx(
-              "fi fi-rr-user-trust text-5xl text-foreground-muted",
+              "fi fi-rr-user-trust shrink-0 text-4xl xl:text-5xl text-foreground-muted",
             )}
           ></i>
           <div className={clsx("font-bold text-foreground")}>
@@ -63,14 +63,14 @@ export default function Dashboard() {
 
         <div
           className={clsx(
-            "flex h-[30svh] w-[35svw] items-center justify-center gap-4 rounded-4xl border-t-4 border-t-accent bg-surface-700 text-2xl",
+            "flex min-h-[9rem] w-full items-center justify-center gap-4 rounded-2xl border-t-4 border-t-accent bg-surface-700 p-4 text-lg sm:min-h-[12rem] sm:text-xl xl:text-2xl lg:h-[30svh] sm:rounded-4xl",
             styles["cool-shadow"],
             styles["gradient"],
           )}
         >
           <i
             className={clsx(
-              "fi fi-rs-memo-circle-check text-5xl text-foreground-muted",
+              "fi fi-rs-memo-circle-check shrink-0 text-4xl xl:text-5xl text-foreground-muted",
             )}
           ></i>
           <div className={clsx("font-bold text-foreground")}>
@@ -80,7 +80,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className={clsx("mt-2 flex justify-start gap-4")}>
+      <div className={clsx("mt-2 flex flex-wrap justify-center gap-3 sm:justify-start sm:gap-4")}>
         <NavLink to="/employees">
           <Button text="Employees" size="medium" className="font-bold" />
         </NavLink>
