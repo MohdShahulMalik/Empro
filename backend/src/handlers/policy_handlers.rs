@@ -2,7 +2,7 @@ use actix_web::{web, HttpResponse};
 use crate::{
     database::initialize::get_db,
     error::AppError,
-    models::{policy::{Policy, PolicyData, PolicyId, PolicyUpdateData}, utils::{Count, present_fields}},
+    models::{emp::Employee, policy::{Policy, PolicyData, PolicyId, PolicyUpdateData}, utils::{Count, present_fields}},
 };
 
 fn validate_policy_data(data: &PolicyData, require_all: bool) -> Result<(), AppError> {
@@ -58,10 +58,26 @@ fn validate_policy_update(data: &PolicyUpdateData) -> Result<(), AppError> {
     Ok(())
 }
 
+async fn employee_exists(db: &surrealdb::Surreal<surrealdb::engine::remote::ws::Client>, id: &surrealdb::types::RecordId) -> Result<bool, AppError> {
+    if id.table.as_str() != "employees" {
+        return Ok(false);
+    }
+    let found: Option<Employee> = db.select(id.clone())
+        .await
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+    Ok(found.is_some())
+}
+
 pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, AppError> {
     let policy_data: PolicyData = policy.into_inner();
     validate_policy_data(&policy_data, true)?;
     let db = get_db();
+
+    if !employee_exists(db, &policy_data.employee_id).await? {
+        return Err(AppError::IncorrectDataFormat(
+            "employee_id does not reference an existing employee".to_string(),
+        ));
+    }
 
     let policy_option: Option<Policy> = db.create("policies")
         .content(present_fields(policy_data))
@@ -115,6 +131,13 @@ pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<St
     let record_id = id.into_inner();
 
     let db = get_db();
+    if let Some(employee_id) = &new_policy.employee_id {
+        if !employee_exists(db, employee_id).await? {
+            return Err(AppError::IncorrectDataFormat(
+                "employee_id does not reference an existing employee".to_string(),
+            ));
+        }
+    }
     let updated: Option<Policy> = db.update(("policies", record_id))
         .merge(present_fields(new_policy))
         .await
