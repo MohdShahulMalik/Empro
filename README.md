@@ -166,7 +166,7 @@ Open `http://localhost:3100` — the backend serves both the UI and `/api`.
 
 ## ☁️ Deploying to Render
 
-This repo ships a [Render Blueprint](https://render.com/docs/blueprint-spec) (`render.yaml`) that deploys the app as a single public web service built from the root `Dockerfile` — React frontend and Rust API in one container, with the frontend calling the API same-origin under `/api`. The blueprint health check hits `/health`.
+This repo ships a [Render Blueprint](https://render.com/docs/blueprint-spec) (`render.yaml`) that deploys the app as a single public web service built from the root `Dockerfile` — React frontend and Rust API in one container, with the frontend calling the API same-origin under `/api`. The blueprint health check hits `/health`. As of now `/health` is a liveness **and** readiness probe: it returns `200 OK` only when the app can query SurrealDB, otherwise `503` — so a deploy whose database is misconfigured will fail its health check instead of serving a broken app.
 
 The app expects an external **SurrealDB**, provided by **SurrealDB Cloud** (managed, recommended) — see below.
 
@@ -182,9 +182,42 @@ The app expects an external **SurrealDB**, provided by **SurrealDB Cloud** (mana
 
 **Notes & caveats**
 *   Render sets `PORT` automatically for web services; the backend and its `HEALTHCHECK` read it.
-*   CORS is unnecessary for this same-origin setup. If you split the frontend onto another origin, set `CORS_ALLOWED_ORIGINS=https://your-frontend-host` on the web service and `VITE_API_URL=https://your-backend-host/api` on the frontend build.
+*   CORS is unnecessary for this same-origin setup (cross-origin requests are denied by default). If you split the frontend onto another origin, set `CORS_ALLOWED_ORIGINS=https://your-frontend-host` on the web service and `VITE_API_URL=https://your-backend-host/api` on the frontend build. `CORS_ALLOWED_ORIGINS=*` re-enables allow-any-origin and is meant for local development only.
 *   **Prefer self-hosting SurrealDB?** `render.yaml` contains the commented-out blueprint for a private `surrealdb/surrealdb:v3.3.5` service with a persistent disk (requires a paid plan). Switch the web service's `SURREAL_URL` to `empro-surrealdb:8000` and set matching credentials.
 *   Seed demo data (optional): `API_BASE=https://empro.onrender.com/api ./populate_db.sh`
+
+---
+
+## 🌱 Seeding demo data (Render)
+
+The repo includes two seeding scripts — they run **from your machine** against the deployed API (nothing needs to be baked into the image or run on Render):
+
+| Script | What it does |
+| --- | --- |
+| `populate_db.sh` | Bulk demo data: `EMPLOYEE_COUNT` employees (default `100`) with 2 policies each via `POST /api/employees` and `/api/policies` |
+| `debug_policy.sh` | Quick sanity check: creates 1 employee and 1 policy and prints the raw responses |
+
+### Steps
+1.  Deploy the app (blueprint or Docker) and note its URL, e.g. `https://empro.onrender.com`.
+2.  Make sure the instance is awake (free tier sleeps after ~15 min idle — the first request can take a minute):
+    ```bash
+    curl https://empro.onrender.com/health
+    ```
+3.  Seed:
+    ```bash
+    API_BASE=https://empro.onrender.com/api EMPLOYEE_COUNT=50 ./populate_db.sh
+    ```
+    (`API_BASE` defaults to `http://127.0.0.1:3100/api`, matching a local backend; both scripts honor it.)
+4.  Sanity check anytime with:
+    ```bash
+    API_BASE=https://empro.onrender.com/api ./debug_policy.sh
+    ```
+
+**Caveats**
+*   The scripts create duplicates — they don't deduplicate. Run once per environment you want demo data in, and never against a database holding real data.
+*   Seeding goes through the public API, so it populates the same SurrealDB Cloud database the app reads/writes.
+*   Emails are generated as `{first}.{last}{index}@test.com` so re-seeding produces unique addresses.
+*   Automating on every deploy? Run the script as a post-deploy step from CI or a one-off job, not inside the image.
 
 ---
 

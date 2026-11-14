@@ -45,8 +45,21 @@ async fn spa_fallback(req: HttpRequest, data: web::Data<PathBuf>) -> Result<Name
         .map_err(|_| AppError::NotExists)
 }
 
+/// Build the CORS middleware.
+///
+/// * `CORS_ALLOWED_ORIGINS` unset  → deny all cross-origin requests.
+///   Same-origin traffic (frontend served by this backend) needs no CORS
+///   headers, so this is the safe production default.
+/// * `CORS_ALLOWED_ORIGINS=*`      → allow any origin (local development only).
+/// * `CORS_ALLOWED_ORIGINS=a,b`    → allow the listed origins.
 fn build_cors(allowed: Option<String>) -> Cors {
-    match allowed {
+    match allowed.as_deref().map(str::trim) {
+        None | Some("") => Cors::default(),
+        Some("*") => Cors::default()
+            .allow_any_origin()
+            .allow_any_method()
+            .allow_any_header()
+            .max_age(3600),
         Some(list) => {
             let mut cors = Cors::default()
                 .allowed_methods(vec!["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
@@ -57,11 +70,6 @@ fn build_cors(allowed: Option<String>) -> Cors {
             }
             cors
         }
-        None => Cors::default()
-            .allow_any_origin()
-            .allow_any_method()
-            .allow_any_header()
-            .max_age(3600),
     }
 }
 
@@ -75,8 +83,14 @@ pub fn run(listener: TcpListener) -> Result<Server, std::io::Error> {
     }
 
     let cors_allowed = std::env::var("CORS_ALLOWED_ORIGINS").ok();
-    if cors_allowed.is_none() {
-        eprintln!("Warning: CORS_ALLOWED_ORIGINS not set; allowing any origin (development mode)");
+    match cors_allowed.as_deref().map(str::trim) {
+        None | Some("") => {
+            eprintln!("CORS_ALLOWED_ORIGINS not set; cross-origin requests will be denied (same-origin still works)")
+        }
+        Some("*") => {
+            eprintln!("Warning: CORS_ALLOWED_ORIGINS=* allows any origin; do not use this in production")
+        }
+        Some(_) => {}
     }
 
     let server = HttpServer::new(move || {
