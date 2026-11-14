@@ -67,7 +67,7 @@ export default function Employees() {
 
   const handleOpenEditEmployeeModal = (id: string) => {
     setEditingId(id);
-    const employee = employeesData.find((e) => e.id.id.String === id);
+    const employee = employeesData.find((e) => e.id.key.String === id);
     if (!employee) return;
 
     const initialData = {

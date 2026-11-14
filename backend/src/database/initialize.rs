@@ -47,8 +47,8 @@ pub async fn init_db() -> anyhow::Result<()> {
     .map_err(|e| anyhow::anyhow!("Failed to connect to database at {addr}: {e}"))?;
 
     db.signin(Root {
-        username: &db_user,
-        password: &db_pass,
+        username: db_user,
+        password: db_pass,
     })
     .await
     .map_err(|e| anyhow::anyhow!("Failed to sign in to database: {e}"))?;

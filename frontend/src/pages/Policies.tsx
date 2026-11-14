@@ -88,11 +88,11 @@ export default function Policies() {
 
   const handleOpenEditPolicyModal = (id: string) => {
     setEditingId(id);
-    const policy = policiesData.find((p) => p.id.id.String === id);
+    const policy = policiesData.find((p) => p.id.key.String === id);
     if (!policy) return;
 
     const owner = employeesData.find(
-      (e) => e.id.id.String === policy.employee_id.id.String
+      (e) => e.id.key.String === policy.employee_id.key.String
     );
     const initialData = {
       "0": owner
@@ -136,7 +136,7 @@ export default function Policies() {
 
     const statusMatch = statusFilter === "" || policy.status === statusFilter;
 
-    const userMatch = !userId || policy.employee_id.id.String === userId;
+    const userMatch = !userId || policy.employee_id.key.String === userId;
 
     return searchMatch && statusMatch && userMatch;
   });

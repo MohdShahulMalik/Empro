@@ -114,7 +114,7 @@ const employeesSlice = createSlice({
       .addCase(updateEmployeeAsync.fulfilled, (state, action) => {
         state.loading = false;
         const index = state.data.findIndex(
-          (e) => e.id.id.String === action.payload.id
+          (e) => e.id.key.String === action.payload.id
         );
         if (index !== -1) {
           state.data[index] = {
@@ -135,7 +135,7 @@ const employeesSlice = createSlice({
       .addCase(deleteEmployeeAsync.fulfilled, (state, action) => {
         state.loading = false;
         state.data = state.data.filter(
-          (e) => e.id.id.String !== action.payload
+          (e) => e.id.key.String !== action.payload
         );
       })
       .addCase(deleteEmployeeAsync.rejected, (state, action) => {

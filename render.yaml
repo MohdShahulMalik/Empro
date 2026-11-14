@@ -58,7 +58,7 @@ services:
 #     name: empro-surrealdb
 #     runtime: image
 #     image:
-#       url: surrealdb/surrealdb:v2.3.10
+#       url: surrealdb/surrealdb:v3.3.5
 #     command: start --log info --user root --pass root rocksdb:/data/empro.db
 #     disk:
 #       name: surrealdb-data

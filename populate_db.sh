@@ -65,7 +65,7 @@ do
 
     # Add policy for the employee
     curl -s -X POST -H "Content-Type: application/json" -d '{
-      "employee_id": { "tb": "employees", "id": { "String": "'${id}'" } },
+      "employee_id": { "table": "employees", "key": { "String": "'${id}'" } },
       "name": { "first_name": "'"${policy_first_name}"'", "last_name": "'"${policy_last_name}"'" },
       "plan": "'"${policy_plan}"'",
       "status": "'"${policy_status}"'",

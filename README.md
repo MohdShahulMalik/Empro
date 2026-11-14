@@ -148,7 +148,7 @@ Or, for a fully local run, start a throwaway SurrealDB container first and use a
 docker network create empro-net
 
 docker run -d --name empro-surrealdb --network empro-net \
-  surrealdb/surrealdb:v2.3.10 \
+  surrealdb/surrealdb:v3.3.5 \
   start --user root --pass root memory
 
 docker run -d --name empro --network empro-net -p 3100:3100 \
@@ -183,7 +183,7 @@ The app expects an external **SurrealDB**, provided by **SurrealDB Cloud** (mana
 **Notes & caveats**
 *   Render sets `PORT` automatically for web services; the backend and its `HEALTHCHECK` read it.
 *   CORS is unnecessary for this same-origin setup. If you split the frontend onto another origin, set `CORS_ALLOWED_ORIGINS=https://your-frontend-host` on the web service and `VITE_API_URL=https://your-backend-host/api` on the frontend build.
-*   **Prefer self-hosting SurrealDB?** `render.yaml` contains the commented-out blueprint for a private `surrealdb/surrealdb:v2.3.10` service with a persistent disk (requires a paid plan). Switch the web service's `SURREAL_URL` to `empro-surrealdb:8000` and set matching credentials.
+*   **Prefer self-hosting SurrealDB?** `render.yaml` contains the commented-out blueprint for a private `surrealdb/surrealdb:v3.3.5` service with a persistent disk (requires a paid plan). Switch the web service's `SURREAL_URL` to `empro-surrealdb:8000` and set matching credentials.
 *   Seed demo data (optional): `API_BASE=https://empro.onrender.com/api ./populate_db.sh`
 
 ---

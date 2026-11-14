@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use surrealdb::RecordId;
+use surrealdb::types::{RecordId, SurrealValue};
 
 use crate::models::utils::Name;
 
@@ -8,7 +8,7 @@ pub struct PolicyId {
     pub id: RecordId,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct Policy {
     pub id: RecordId,
     pub employee_id: RecordId,
@@ -18,7 +18,7 @@ pub struct Policy {
     pub effective_date: String,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct PolicyData {
     pub employee_id: RecordId,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -32,7 +32,7 @@ pub struct PolicyData {
 }
 
 // Partial payload for PATCH /policies/{id}: every field is optional.
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct PolicyUpdateData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub employee_id: Option<RecordId>,

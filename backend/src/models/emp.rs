@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use surrealdb::RecordId;
+use surrealdb::types::{RecordId, SurrealValue};
 
 use crate::models::utils::Name;
 
@@ -8,7 +8,7 @@ pub struct EmployeeId {
     pub id: RecordId,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct Employee {
     pub name: Name,
     pub id: RecordId,
@@ -16,7 +16,7 @@ pub struct Employee {
     pub role: String,
 }
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct EmployeeData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<Name>,

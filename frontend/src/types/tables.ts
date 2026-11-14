@@ -1,6 +1,6 @@
 export interface RecordId {
-  tb: string;
-  id: {
+  table: string;
+  key: {
     String: string;
   };
 }

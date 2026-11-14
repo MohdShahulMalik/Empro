@@ -3,7 +3,7 @@
 # Usage: cd backend && docker compose up -d
 services:
   surrealdb:
-    image: surrealdb/surrealdb:v2.3.10
+    image: surrealdb/surrealdb:v3.3.5
     container_name: surrealdb-empro
     ports:
       - "${SURREAL_PORT:-8000}:8000"

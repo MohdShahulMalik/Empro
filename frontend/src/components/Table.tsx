@@ -32,7 +32,7 @@ interface HeaderConfig {
 function getHeaders(tableName: "Employees" | "Policies"): HeaderConfig[] {
   if (tableName === "Employees") {
     return [
-      { display: "Id", dataKey: "id.id.String" },
+      { display: "Id", dataKey: "id.key.String" },
       { display: "Name", dataKey: ["name.first_name", "name.last_name"] },
       { display: "Email", dataKey: "email" },
       { display: "Role", dataKey: "role" },
@@ -41,7 +41,7 @@ function getHeaders(tableName: "Employees" | "Policies"): HeaderConfig[] {
   }
 
   return [
-    { display: "Id", dataKey: "id.id.String" },
+    { display: "Id", dataKey: "id.key.String" },
     { display: "Name", dataKey: ["name.first_name", "name.last_name"] },
     { display: "Plan", dataKey: "plan" },
     { display: "Status", dataKey: "status" },
@@ -88,7 +88,7 @@ export default function Table(props: TableProps) {
 
       <tbody className="text-foreground-muted">
         {props.tableData.map((row, rowIndex) => {
-          const recordId = row.id?.id?.String || String(rowIndex);
+          const recordId = row.id?.key?.String || String(rowIndex);
           return (
             <tr className="border-b" key={recordId}>
               {headers.map((header, colIndex) => (

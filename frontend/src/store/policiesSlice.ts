@@ -119,7 +119,7 @@ const policiesSlice = createSlice({
       .addCase(deletePolicyAsync.fulfilled, (state, action) => {
         state.loading = false;
         state.data = state.data.filter(
-          (p) => p.id.id.String !== action.payload
+          (p) => p.id.key.String !== action.payload
         );
       })
       .addCase(deletePolicyAsync.rejected, (state, action) => {
