@@ -79,7 +79,7 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
 pub async fn delete_emp(id: web::Path<String>) -> Result<HttpResponse, AppError> {
     let record_id = id.into_inner();
     let db = get_db();
-    let deleted: Option<Employee> = db.delete(("employees", record_id))
+    let deleted: Option<Employee> = db.delete(("employees", record_id.clone()))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
@@ -87,7 +87,14 @@ pub async fn delete_emp(id: web::Path<String>) -> Result<HttpResponse, AppError>
         return Err(AppError::NotExists);
     }
 
-    Ok(HttpResponse::Ok().body("Employee Deleted successfully"))
+    // Cascade: remove policies that reference the deleted employee so the
+    // database is never left with dangling employee_id references.
+    db.query("DELETE policies WHERE employee_id = $employee")
+        .bind(("employee", surrealdb::types::RecordId::new("employees", record_id)))
+        .await
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+
+    Ok(HttpResponse::Ok().body("Employee and associated policies deleted successfully"))
 }
 
 pub async fn get_emp() -> Result<HttpResponse, AppError> {
