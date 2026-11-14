@@ -2,7 +2,7 @@ use actix_web::{web, HttpResponse};
 use crate::{
     database::initialize::get_db,
     error::AppError,
-    models::{policy::{Policy, PolicyData, PolicyId, PolicyUpdateData}, utils::Count},
+    models::{policy::{Policy, PolicyData, PolicyId, PolicyUpdateData}, utils::{Count, present_fields}},
 };
 
 fn validate_policy_data(data: &PolicyData, require_all: bool) -> Result<(), AppError> {
@@ -64,7 +64,7 @@ pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, A
     let db = get_db();
 
     let policy_option: Option<Policy> = db.create("policies")
-        .content(policy_data)
+        .content(present_fields(policy_data))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
     let policy_record = policy_option.ok_or(AppError::NotExists)?;
@@ -116,7 +116,7 @@ pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<St
 
     let db = get_db();
     let updated: Option<Policy> = db.update(("policies", record_id))
-        .merge(new_policy)
+        .merge(present_fields(new_policy))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 

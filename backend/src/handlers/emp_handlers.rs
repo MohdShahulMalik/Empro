@@ -2,7 +2,7 @@ use actix_web::{web, HttpResponse};
 use crate::{
     database::initialize::get_db,
     error::AppError,
-    models::{emp::{Employee, EmployeeData, EmployeeId}, utils::Count},
+    models::{emp::{Employee, EmployeeData, EmployeeId}, utils::{Count, present_fields}},
 };
 
 fn validate_employee_data(data: &EmployeeData, require_all: bool) -> Result<(), AppError> {
@@ -56,7 +56,7 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
     let db = get_db();
 
     let emp_record_option: Option<Employee> = db.create("employees")
-        .content(emp_data)
+        .content(present_fields(emp_data))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
     let emp_record = emp_record_option.ok_or(AppError::NotExists)?;
@@ -108,7 +108,7 @@ pub async fn update_emp(emp: web::Json<EmployeeData>, id: web::Path<String>) -> 
 
     let db = get_db();
     let updated: Option<Employee> = db.update(("employees", record_id))
-        .merge(new_emp)
+        .merge(present_fields(new_emp))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
