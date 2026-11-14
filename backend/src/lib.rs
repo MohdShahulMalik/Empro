@@ -13,8 +13,13 @@ use actix_files::{Files, NamedFile};
 use crate::error::AppError;
 use crate::handlers::{emp_handlers::*, policy_handlers::*};
 
+/// Liveness *and* readiness probe: reports 503 unless the database answers.
 async fn health() -> HttpResponse {
-    HttpResponse::Ok().body("OK")
+    if crate::database::initialize::db_healthy().await {
+        HttpResponse::Ok().body("OK")
+    } else {
+        HttpResponse::ServiceUnavailable().body("database unreachable")
+    }
 }
 
 async fn favicon(data: web::Data<PathBuf>) -> Result<NamedFile, AppError> {

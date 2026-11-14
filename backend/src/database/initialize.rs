@@ -84,3 +84,12 @@ pub async fn init_db() -> anyhow::Result<()> {
 pub fn get_db() -> &'static Surreal<Client> {
     DB.get().expect("Database not initialized")
 }
+
+/// Ping the database. Returns false instead of panicking when the database
+/// is unavailable, so the health endpoint can report 503.
+pub async fn db_healthy() -> bool {
+    match DB.get() {
+        Some(db) => db.query("RETURN 1").await.is_ok(),
+        None => false,
+    }
+}
