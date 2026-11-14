@@ -50,6 +50,11 @@ fn validate_employee_data(data: &EmployeeData, require_all: bool) -> Result<(), 
     Ok(())
 }
 
+fn is_duplicate_email(err: &surrealdb::Error) -> bool {
+    let msg = err.to_string().to_lowercase();
+    msg.contains("unique") || msg.contains("duplicate")
+}
+
 pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppError> {
     let emp_data: EmployeeData = emp.into_inner();
     validate_employee_data(&emp_data, true)?;
@@ -58,7 +63,13 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
     let emp_record_option: Option<Employee> = db.create("employees")
         .content(present_fields(emp_data))
         .await
-        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+        .map_err(|e| {
+            if is_duplicate_email(&e) {
+                AppError::IncorrectDataFormat("email already exists".to_string())
+            } else {
+                AppError::DatabaseError(Box::new(e))
+            }
+        })?;
     let emp_record = emp_record_option.ok_or(AppError::NotExists)?;
     let emp_id = EmployeeId { id: emp_record.id };
 

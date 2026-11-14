@@ -58,6 +58,23 @@ pub async fn init_db() -> anyhow::Result<()> {
         .await
         .map_err(|e| anyhow::anyhow!("Failed to use namespace '{db_ns}' / database '{db_name}': {e}"))?;
 
+    // SurrealDB refuses to read from a table that doesn't exist yet, which
+    // would make every read on a fresh deployment fail. The app is schemaless,
+    // so make sure the two tables exist up front (idempotent).
+    db.query("DEFINE TABLE IF NOT EXISTS employees SCHEMALESS; DEFINE TABLE IF NOT EXISTS policies SCHEMALESS;")
+        .await
+        .map_err(|e| anyhow::anyhow!("Failed to define database schema: {e}"))?;
+
+    // Enforce email uniqueness at the database level. If existing rows
+    // contain duplicates the index build fails; log and continue rather
+    // than refusing to boot, but surface it loudly.
+    if let Err(e) = db
+        .query("DEFINE INDEX IF NOT EXISTS unique_employee_email ON employees FIELDS email UNIQUE;")
+        .await
+    {
+        eprintln!("Warning: could not create unique index on employees.email (duplicate rows?): {e}");
+    }
+
     DB.set(db)
         .map_err(|_| anyhow::anyhow!("Database already initialized"))?;
 
