@@ -22,8 +22,8 @@ export default function Button(props: ButtonProps) {
         clientClassName,
         "cursor-pointer content-center rounded-3xl text-center text-foreground transition duration-300",
         {
-          "px-4 pt-2.5 pb-3 text-[1.125rem]": props.size === "medium",
-          "px-2 pt-0.5 pb-1.5 text-[1rem]": props.size === "small",
+          "md:px-4 md:pt-2.5 md:pb-3 sm:px-4 sm:pt-1.5 sm:pb-2.5 md:text-[1.125rem] sm:text-[1rem] text-[0.95rem] px-4 pt-1.5 pb-2.5": props.size === "medium",
+          "px-4 pt-1.5 pb-2 text-[0.95rem]": props.size === "small",
           "bg-primary hover:bg-secondary active:bg-primary": !props.danger,
           "bg-danger hover:bg-danger-hover active:bg-danger text-white": props.danger,
         },

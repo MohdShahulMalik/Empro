@@ -165,13 +165,14 @@ const Modal = forwardRef<ModalHandle, ModalProps>((props, ref) => {
           </div>
         ))}
         <article className="flex flex-wrap gap-2">
-          <Button text={buttonText} size="medium" type="submit" />
+          <Button text={buttonText} size="small" type="submit" />
           <Button
-            size="medium"
+            size="small"
             text="Cancel"
             type="button"
             formNoValidate
             onClick={() => dialogRef.current?.close()}
+            danger
           />
         </article>
       </form>
@@ -215,11 +216,11 @@ const ConfirmModal = forwardRef<ConfirmModalHandle, ConfirmModalProps>(
           <article className="flex flex-wrap gap-2">
             <Button
               text="Cancel"
-              size="medium"
+              size="small"
               type="button"
               onClick={() => dialogRef.current?.close()}
             />
-            <Button text="Delete" size="medium" type="submit" danger />
+            <Button text="Delete" size="small" type="submit" danger />
           </article>
         </form>
       </dialog>

@@ -6,7 +6,7 @@ export default function Navbar() {
   return (
     <nav
       className={clsx(
-        "sticky top-2 z-40 mx-auto mt-1 flex w-[min(72rem,94vw)] items-center justify-between gap-2 rounded-2xl border-2 border-blue-200 bg-surface-800/70 px-4 py-3 text-[0.95rem] text-foreground shadow-2xl backdrop-blur-3xl sm:top-4 sm:rounded-4xl sm:px-6 sm:py-4 sm:text-[1.175rem]",
+        "sticky left-2 top-2 z-40 mx-auto mt-1 flex w-[min(72rem,94vw)] items-center justify-between gap-2 rounded-2xl border-2 border-blue-200 bg-surface-800/70 px-4 py-3 text-[0.95rem] text-foreground shadow-2xl backdrop-blur-sm sm:top-4 sm:rounded-4xl sm:px-6 sm:py-4 sm:text-[1.175rem]",
         styles["main-nav"],
       )}
     >

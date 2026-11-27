@@ -9,6 +9,6 @@
 }
 
 .gradient:hover {
-  background: linear-gradient(var(--color-surface-700), var(--color-surface-800));
-  transform: translateY(-1.125rem);
+  background: linear-gradient(var(--color-surface-700) 40%, var(--color-surface-800));
+  transform: translateY(-0.5rem);
 }

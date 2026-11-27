@@ -39,10 +39,10 @@ export default function Dashboard() {
   return (
     <div
       className={clsx(
-        "grid w-[min(72rem,94vw)] content-center justify-center gap-6 rounded-2xl bg-surface-800 p-4 sm:gap-8 sm:rounded-4xl sm:p-8",
+        "grid w-[min(72rem,94vw)] place-items-center-safe gap-6 rounded-2xl bg-surface-800 p-4 sm:gap-8 sm:rounded-4xl sm:p-8 fixed top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] sm:top-[50%] sm:left-[50%] sm:-translate-x-[50%] sm:-translate-y-[50%]",
       )}
     >
-      <div className="flex w-full flex-col gap-4 sm:flex-row sm:gap-6">
+      <div className="flex w-[min(45rem,65svw)] flex-col gap-4 sm:flex-row sm:gap-6">
         <div
           className={clsx(
             "flex min-h-[9rem] w-full items-center justify-center gap-4 rounded-2xl border-t-4 border-surface-700 border-t-accent bg-surface-700 p-4 text-lg sm:min-h-[12rem] sm:text-xl xl:text-2xl lg:h-[30svh] sm:rounded-4xl",
