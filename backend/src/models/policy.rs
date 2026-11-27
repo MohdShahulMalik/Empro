@@ -11,7 +11,7 @@ pub struct PolicyId {
 #[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct Policy {
     pub id: RecordId,
-    pub employee_id: RecordId,
+    pub employee_id: i32,
     pub name: Name,
     pub plan: String,
     pub status: String,
@@ -20,7 +20,8 @@ pub struct Policy {
 
 #[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct PolicyData {
-    pub employee_id: RecordId,
+    pub id: RecordId,
+    pub employee_id: i32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<Name>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -35,7 +36,9 @@ pub struct PolicyData {
 #[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct PolicyUpdateData {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub employee_id: Option<RecordId>,
+    pub id: Option<RecordId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub employee_id: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<Name>,
     #[serde(skip_serializing_if = "Option::is_none")]

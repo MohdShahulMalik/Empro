@@ -73,7 +73,7 @@ pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, A
     validate_policy_data(&policy_data, true)?;
     let db = get_db();
 
-    if !employee_exists(db, &policy_data.employee_id).await? {
+    if !employee_exists(db, &policy_data.id).await? {
         return Err(AppError::IncorrectDataFormat(
             "employee_id does not reference an existing employee".to_string(),
         ));
@@ -131,12 +131,10 @@ pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<St
     let record_id = id.into_inner();
 
     let db = get_db();
-    if let Some(employee_id) = &new_policy.employee_id {
-        if !employee_exists(db, employee_id).await? {
-            return Err(AppError::IncorrectDataFormat(
-                "employee_id does not reference an existing employee".to_string(),
-            ));
-        }
+    if let Some(id) = &new_policy.id && !employee_exists(db, id).await? {
+        return Err(AppError::IncorrectDataFormat(
+            "employee_id does not reference an existing employee".to_string(),
+        ));
     }
     let updated: Option<Policy> = db.update(("policies", record_id))
         .merge(present_fields(new_policy))
