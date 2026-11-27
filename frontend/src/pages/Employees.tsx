@@ -102,6 +102,14 @@ export default function Employees() {
     navigate(`/policy-search?userId=${id}`);
   };
 
+  const roleOptions = Array.from(
+    new Set(
+      employeesData
+        .map((employee) => employee.role.trim())
+        .filter((role) => role !== ""),
+    ),
+  ).sort((a, b) => a.localeCompare(b));
+
   const filteredEmployeesData = employeesData.filter((employee) => {
     const searchMatch =
       searchTerm === "" ||
@@ -110,7 +118,8 @@ export default function Employees() {
         .includes(searchTerm.toLowerCase()) ||
       employee.email.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const roleMatch = roleFilter === "" || employee.role === roleFilter;
+    const roleMatch =
+      roleFilter === "" || employee.role.trim() === roleFilter;
 
     return searchMatch && roleMatch;
   });
@@ -137,7 +146,7 @@ export default function Employees() {
               className="shrink-0"
             />
           }
-          dropdownOptions={["Admin", "User", "Viewer"]}
+          dropdownOptions={roleOptions}
           dropdownValue={roleFilter}
           onDropdownChange={onRoleFilterChange}
           dropdownPlaceholder="Filter by Role"
