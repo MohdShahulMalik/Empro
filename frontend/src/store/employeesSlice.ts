@@ -45,6 +45,7 @@ export const createEmployee = createAsyncThunk(
       const response = await employeeApi.create(employeeData);
       return {
         id: response.data.id,
+        employee_id: response.data.employee_id,
         ...employeeData,
       } as Employee;
     } catch (error: unknown) {

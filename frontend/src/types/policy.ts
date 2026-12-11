@@ -3,7 +3,7 @@ import type { RecordId, PersonName } from "./common";
 export interface Policy {
   id: RecordId;
   name: PersonName;
-  employee_id: RecordId;
+  employee_id: number;
   plan: string;
   status: string;
   effective_date: string;
@@ -11,7 +11,7 @@ export interface Policy {
 
 export interface CreatePolicyData {
   name: PersonName;
-  employee_id: RecordId;
+  employee_id: number;
   plan: string;
   status: string;
   effective_date: string;

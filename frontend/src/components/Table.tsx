@@ -32,7 +32,7 @@ interface HeaderConfig {
 function getHeaders(tableName: "Employees" | "Policies"): HeaderConfig[] {
   if (tableName === "Employees") {
     return [
-      { display: "Id", dataKey: "id.key.String" },
+      { display: "Employee ID", dataKey: "employee_id" },
       { display: "Name", dataKey: ["name.first_name", "name.last_name"] },
       { display: "Email", dataKey: "email" },
       { display: "Role", dataKey: "role" },
@@ -42,6 +42,7 @@ function getHeaders(tableName: "Employees" | "Policies"): HeaderConfig[] {
 
   return [
     { display: "Id", dataKey: "id.key.String" },
+    { display: "Employee ID", dataKey: "employee_id" },
     { display: "Name", dataKey: ["name.first_name", "name.last_name"] },
     { display: "Plan", dataKey: "plan" },
     { display: "Status", dataKey: "status" },

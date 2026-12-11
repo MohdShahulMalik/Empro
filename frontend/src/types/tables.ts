@@ -12,6 +12,7 @@ export interface Name {
 
 export interface Employees {
   id: RecordId;
+  employee_id: number;
   name: Name;
   email: string;
   role: string;
@@ -20,7 +21,7 @@ export interface Employees {
 export interface Policies {
   id: RecordId;
   name: Name;
-  employee_id: RecordId;
+  employee_id: number;
   plan: string;
   status: string;
   effective_date: string;

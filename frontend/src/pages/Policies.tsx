@@ -60,7 +60,7 @@ export default function Policies() {
         first_name,
         last_name,
       },
-      employee_id: employee.id,
+      employee_id: employee.employee_id,
       plan: formData["2"],
       status: formData["3"],
       effective_date: formData["4"],
@@ -92,7 +92,7 @@ export default function Policies() {
     if (!policy) return;
 
     const owner = employeesData.find(
-      (e) => e.id.key.String === policy.employee_id.key.String
+      (e) => e.employee_id === policy.employee_id
     );
     const initialData = {
       "0": owner
