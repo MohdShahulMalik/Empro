@@ -1,5 +1,6 @@
 use actix_web::{web, HttpResponse};
 use crate::{
+    cache::{EMPLOYEE_COUNT, EMPLOYEES, POLICIES, POLICY_COUNT},
     database::initialize::get_db,
     error::AppError,
     models::{emp::{Employee, EmployeeData, EmployeeId}, utils::{Count, present_fields}},
@@ -71,6 +72,8 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
             }
         })?;
     let emp_record = emp_record_option.ok_or(AppError::NotExists)?;
+    EMPLOYEES.invalidate();
+    EMPLOYEE_COUNT.invalidate();
     let emp_id = EmployeeId { id: emp_record.id };
 
     Ok(HttpResponse::Created().json(emp_id))
@@ -94,20 +97,35 @@ pub async fn delete_emp(id: web::Path<String>) -> Result<HttpResponse, AppError>
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
+    EMPLOYEES.invalidate();
+    EMPLOYEE_COUNT.invalidate();
+    POLICIES.invalidate();
+    POLICY_COUNT.invalidate();
+
     Ok(HttpResponse::Ok().body("Employee and associated policies deleted successfully"))
 }
 
 pub async fn get_emp() -> Result<HttpResponse, AppError> {
+    if let Some(cached) = EMPLOYEES.get() {
+        return Ok(HttpResponse::Ok().json(cached));
+    }
+
     let db = get_db();
 
     let emp_records: Vec<Employee> = db.select("employees")
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
+    EMPLOYEES.set(emp_records.clone());
+
     Ok(HttpResponse::Ok().json(emp_records))
 }
 
 pub async fn get_emp_no() -> Result<HttpResponse, AppError>{
+    if let Some(count) = EMPLOYEE_COUNT.get() {
+        return Ok(HttpResponse::Ok().json(Count { count }));
+    }
+
     let db = get_db();
     let mut response = db.query("SELECT count() FROM employees GROUP ALL")
         .await
@@ -116,7 +134,10 @@ pub async fn get_emp_no() -> Result<HttpResponse, AppError>{
     let count: Option<i64> = response.take("count")
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
-    Ok(HttpResponse::Ok().json(Count { count: count.unwrap_or(0) }))
+    let count = count.unwrap_or(0);
+    EMPLOYEE_COUNT.set(count);
+
+    Ok(HttpResponse::Ok().json(Count { count }))
 }
 
 pub async fn update_emp(emp: web::Json<EmployeeData>, id: web::Path<String>) -> Result<HttpResponse, AppError> {
@@ -133,6 +154,8 @@ pub async fn update_emp(emp: web::Json<EmployeeData>, id: web::Path<String>) -> 
     if updated.is_none() {
         return Err(AppError::NotExists);
     }
+
+    EMPLOYEES.invalidate();
 
     Ok(HttpResponse::Ok().body("Successfully updated the employee"))
 }

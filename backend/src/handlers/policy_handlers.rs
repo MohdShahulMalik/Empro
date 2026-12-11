@@ -1,5 +1,6 @@
 use actix_web::{web, HttpResponse};
 use crate::{
+    cache::{POLICIES, POLICY_COUNT},
     database::initialize::get_db,
     error::AppError,
     models::{emp::Employee, policy::{Policy, PolicyData, PolicyId, PolicyUpdateData}, utils::{Count, present_fields}},
@@ -84,6 +85,8 @@ pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, A
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
     let policy_record = policy_option.ok_or(AppError::NotExists)?;
+    POLICIES.invalidate();
+    POLICY_COUNT.invalidate();
     let policy_id = PolicyId { id: policy_record.id };
 
     Ok(HttpResponse::Created().json(policy_id))
@@ -100,20 +103,33 @@ pub async fn delete_policy(id: web::Path<String>) -> Result<HttpResponse, AppErr
         return Err(AppError::NotExists);
     }
 
+    POLICIES.invalidate();
+    POLICY_COUNT.invalidate();
+
     Ok(HttpResponse::Ok().body("Policy Deleted successfully"))
 }
 
 pub async fn get_policy() -> Result<HttpResponse, AppError> {
+    if let Some(cached) = POLICIES.get() {
+        return Ok(HttpResponse::Ok().json(cached));
+    }
+
     let db = get_db();
 
     let policy_records: Vec<Policy> = db.select("policies")
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
+    POLICIES.set(policy_records.clone());
+
     Ok(HttpResponse::Ok().json(policy_records))
 }
 
 pub async fn get_policy_no() -> Result<HttpResponse, AppError>{
+    if let Some(count) = POLICY_COUNT.get() {
+        return Ok(HttpResponse::Ok().json(Count { count }));
+    }
+
     let db = get_db();
     let mut response = db.query("SELECT count() FROM policies GROUP ALL")
         .await
@@ -122,7 +138,10 @@ pub async fn get_policy_no() -> Result<HttpResponse, AppError>{
     let count: Option<i64> = response.take("count")
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
-    Ok(HttpResponse::Ok().json(Count { count: count.unwrap_or(0) }))
+    let count = count.unwrap_or(0);
+    POLICY_COUNT.set(count);
+
+    Ok(HttpResponse::Ok().json(Count { count }))
 }
 
 pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<String>) -> Result<HttpResponse, AppError> {
@@ -144,6 +163,8 @@ pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<St
     if updated.is_none() {
         return Err(AppError::NotExists);
     }
+
+    POLICIES.invalidate();
 
     Ok(HttpResponse::Ok().body("Successfully updated the policy"))
 }

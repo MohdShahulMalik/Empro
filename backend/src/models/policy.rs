@@ -8,7 +8,7 @@ pub struct PolicyId {
     pub id: RecordId,
 }
 
-#[derive(Serialize, Deserialize, Debug, SurrealValue)]
+#[derive(Clone, Serialize, Deserialize, Debug, SurrealValue)]
 pub struct Policy {
     pub id: RecordId,
     pub employee_id: i32,

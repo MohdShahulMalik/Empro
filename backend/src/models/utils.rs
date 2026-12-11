@@ -1,7 +1,7 @@
 use serde::{Serialize, Deserialize};
 use surrealdb::types::{SurrealValue, Value};
 
-#[derive(Serialize, Deserialize, Debug, SurrealValue)]
+#[derive(Clone, Serialize, Deserialize, Debug, SurrealValue)]
 pub struct Name {
     pub first_name: String,
     pub last_name: String,

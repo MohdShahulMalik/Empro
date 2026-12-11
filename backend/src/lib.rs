@@ -1,3 +1,4 @@
+pub mod cache;
 pub mod handlers;
 pub mod models;
 pub mod database;

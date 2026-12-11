@@ -8,7 +8,7 @@ pub struct EmployeeId {
     pub id: RecordId,
 }
 
-#[derive(Serialize, Deserialize, Debug, SurrealValue)]
+#[derive(Clone, Serialize, Deserialize, Debug, SurrealValue)]
 pub struct Employee {
     pub name: Name,
     pub id: RecordId,
