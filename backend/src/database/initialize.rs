@@ -1,11 +1,43 @@
 use dotenvy::dotenv;
 use once_cell::sync::OnceCell;
 use std::env;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use surrealdb::engine::remote::ws::{Client, Ws, Wss};
 use surrealdb::opt::auth::Root;
 use surrealdb::Surreal;
 
-static DB: OnceCell<Surreal<Client>> = OnceCell::new();
+/// Pool of independent WebSocket connections to SurrealDB.
+///
+/// A single `Surreal<Client>` multiplexes every query over one socket, and
+/// queries issued concurrently over it queue up behind each other (each one
+/// costs a full round trip to the remote instance to drain). The frontend
+/// fires requests in parallel (employees + policies, both counts), so
+/// requests are spread round-robin over this pool instead.
+static DB_POOL: OnceCell<Vec<Surreal<Client>>> = OnceCell::new();
+static DB_COUNTER: AtomicUsize = AtomicUsize::new(0);
+
+async fn connect(db_url_is_tls: bool, addr: &str, user: &str, pass: &str, ns: &str, name: &str) -> anyhow::Result<Surreal<Client>> {
+    let db = if db_url_is_tls {
+        Surreal::new::<Wss>(addr).await
+    } else {
+        Surreal::new::<Ws>(addr).await
+    }
+    .map_err(|e| anyhow::anyhow!("Failed to connect to database at {addr}: {e}"))?;
+
+    db.signin(Root {
+        username: user.to_string(),
+        password: pass.to_string(),
+    })
+    .await
+    .map_err(|e| anyhow::anyhow!("Failed to sign in to database: {e}"))?;
+
+    db.use_ns(ns)
+        .use_db(name)
+        .await
+        .map_err(|e| anyhow::anyhow!("Failed to use namespace '{ns}' / database '{name}': {e}"))?;
+
+    Ok(db)
+}
 
 pub async fn init_db() -> anyhow::Result<()> {
     dotenv().ok();
@@ -39,24 +71,7 @@ pub async fn init_db() -> anyhow::Result<()> {
         if use_tls { "wss" } else { "ws" }
     );
 
-    let db = if use_tls {
-        Surreal::new::<Wss>(addr).await
-    } else {
-        Surreal::new::<Ws>(addr).await
-    }
-    .map_err(|e| anyhow::anyhow!("Failed to connect to database at {addr}: {e}"))?;
-
-    db.signin(Root {
-        username: db_user,
-        password: db_pass,
-    })
-    .await
-    .map_err(|e| anyhow::anyhow!("Failed to sign in to database: {e}"))?;
-
-    db.use_ns(&db_ns)
-        .use_db(&db_name)
-        .await
-        .map_err(|e| anyhow::anyhow!("Failed to use namespace '{db_ns}' / database '{db_name}': {e}"))?;
+    let db = connect(use_tls, addr, &db_user, &db_pass, &db_ns, &db_name).await?;
 
     // SurrealDB refuses to read from a table that doesn't exist yet, which
     // would make every read on a fresh deployment fail. The app is schemaless,
@@ -75,21 +90,49 @@ pub async fn init_db() -> anyhow::Result<()> {
         eprintln!("Warning: could not create unique index on employees.email (duplicate rows?): {e}");
     }
 
-    DB.set(db)
+    // Additional pooled connections (see DB_POOL). Failing to open one is
+    // not fatal: the pool just stays smaller.
+    // Default 2 matches this frontend's max request fan-out (employees +
+    // policies, or both counts); larger pools measurably slowed the remote
+    // SurrealDB Cloud instance down instead of speeding queries up.
+    let pool_size: usize = env::var("DB_POOL_SIZE")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(2)
+        .clamp(1, 32);
+    let mut pool = vec![db];
+    for i in 1..pool_size {
+        match connect(use_tls, addr, &db_user, &db_pass, &db_ns, &db_name).await {
+            Ok(extra) => pool.push(extra),
+            Err(e) => {
+                eprintln!("Warning: could not open pooled DB connection {i}: {e}");
+                break;
+            }
+        }
+    }
+    println!("Database pool ready ({} connection(s))", pool.len());
+
+    DB_POOL
+        .set(pool)
         .map_err(|_| anyhow::anyhow!("Database already initialized"))?;
 
     Ok(())
 }
 
 pub fn get_db() -> &'static Surreal<Client> {
-    DB.get().expect("Database not initialized")
+    let pool = DB_POOL.get().expect("Database not initialized");
+    let i = DB_COUNTER.fetch_add(1, Ordering::Relaxed);
+    &pool[i % pool.len()]
 }
 
 /// Ping the database. Returns false instead of panicking when the database
 /// is unavailable, so the health endpoint can report 503.
 pub async fn db_healthy() -> bool {
-    match DB.get() {
-        Some(db) => db.query("RETURN 1").await.is_ok(),
+    match DB_POOL.get() {
+        Some(pool) => match pool.first() {
+            Some(db) => db.query("RETURN 1").await.is_ok(),
+            None => false,
+        },
         None => false,
     }
 }
