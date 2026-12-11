@@ -68,7 +68,7 @@ const Modal = forwardRef<ModalHandle, ModalProps>((props, ref) => {
           <select
             className={clsx(
               inputClasses,
-              "cursor-pointer appearance-none bg-surface-700 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDEyIDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEgMUw2IDZMMTEgMSIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==')] bg-[length:12px] bg-[right_1.125rem_center] bg-no-repeat pr-10",
+              "cursor-pointer appearance-none bg-surface-700 select-chevron bg-[length:12px] bg-[right_1.125rem_center] bg-no-repeat pr-10",
             )}
             value={formData[index] || ""}
             onChange={(e) => handleChange(index, e.target.value)}
@@ -96,7 +96,7 @@ const Modal = forwardRef<ModalHandle, ModalProps>((props, ref) => {
         if (props.disabled && index === 0) {
           return (
             <input
-              className={clsx(inputClasses, "bg-surface-800")}
+              className={clsx(inputClasses, "bg-surface-900 disabled:opacity-60")}
               type={field.type}
               value={formData[index] || ""}
               onChange={(e) => handleChange(index, e.target.value)}
@@ -151,7 +151,7 @@ const Modal = forwardRef<ModalHandle, ModalProps>((props, ref) => {
     <dialog
       className={clsx(
         clientClassName,
-        "fixed top-1/2 left-1/2 m-0 max-h-[85vh] w-[min(28rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg p-6",
+        "fixed top-1/2 left-1/2 m-0 max-h-[85vh] w-[min(28rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg p-6 border-2 border-border-default bg-surface-800 text-foreground shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]",
       )}
       ref={dialogRef}
     >
@@ -207,7 +207,7 @@ const ConfirmModal = forwardRef<ConfirmModalHandle, ConfirmModalProps>(
 
     return (
       <dialog
-        className="fixed top-1/2 left-1/2 m-0 w-[min(24rem,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-lg p-6"
+        className="fixed top-1/2 left-1/2 m-0 w-[min(24rem,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-lg p-6 border-2 border-border-default bg-surface-800 text-foreground shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[2px]"
         ref={dialogRef}
       >
         <h1 className="text-[1.25rem] font-bold">Delete {props.heading}</h1>

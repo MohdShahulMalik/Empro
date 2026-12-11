@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 
 export default function Layout() {
   return (
-    <div className="w-full">
+    <div className="w-full text-foreground">
       <Navbar/>
       <main>
         <Outlet/>

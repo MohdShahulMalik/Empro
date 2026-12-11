@@ -56,15 +56,39 @@
 }
 
 :root {
-  --surface-700: oklch(1 0.1 266);
-  --sruface-750: oklch(0.98 0.1 266);
-  --surface-800: oklch(0.96 0.1 266);
-  --surface-900: oklch(0.92 0.1 266);
+  /* Native controls (date picker, select popup, scrollbars) follow the OS scheme */
+  color-scheme: light dark;
 }
 
 html, body {
   background-color: var(--color-surface-900);
+  color: var(--color-foreground);
   padding-top: 0.5rem;
+}
+
+hr {
+  border-color: var(--color-border-muted);
+}
+
+/* Native select popup options (invisible white-on-white in dark without this) */
+option {
+  background-color: var(--color-surface-700);
+  color: var(--color-foreground);
+}
+
+::selection {
+  background-color: var(--color-secondary);
+  color: var(--color-surface-700);
+}
+
+/* Select chevron: mid-grey reads on white in light mode, too dim on dark surfaces */
+.select-chevron {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDEyIDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEgMUw2IDZMMTEgMSIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+}
+@media (prefers-color-scheme: dark) {
+  .select-chevron {
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDEyIDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTEgMUw2IDZMMTEgMSIgc3Ryb2tlPSIjYjZjM2UwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==");
+  }
 }
 
 

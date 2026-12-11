@@ -75,7 +75,7 @@ export default function Table(props: TableProps) {
       </colgroup>
 
       <thead>
-        <tr className="border-b bg-surface-800">
+        <tr className="border-b border-border-muted bg-surface-800">
           {headers.map((header, index) => (
             <th
               key={index}
@@ -91,7 +91,7 @@ export default function Table(props: TableProps) {
         {props.tableData.map((row, rowIndex) => {
           const recordId = row.id?.key?.String || String(rowIndex);
           return (
-            <tr className="border-b" key={recordId}>
+            <tr className="border-b border-border-muted" key={recordId}>
               {headers.map((header, colIndex) => (
                 <td
                   key={colIndex}

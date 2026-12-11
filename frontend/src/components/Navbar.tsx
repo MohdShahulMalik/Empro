@@ -6,7 +6,7 @@ export default function Navbar() {
   return (
     <nav
       className={clsx(
-        "sticky left-2 top-2 z-40 mx-auto mt-1 flex w-[min(72rem,94vw)] items-center justify-between gap-2 rounded-2xl border-2 border-blue-200 bg-surface-800/70 px-4 py-3 text-[0.95rem] text-foreground shadow-2xl backdrop-blur-sm sm:top-4 sm:rounded-4xl sm:px-6 sm:py-4 sm:text-[1.175rem]",
+        "sticky left-2 top-2 z-40 mx-auto mt-1 flex w-[min(72rem,94vw)] items-center justify-between gap-2 rounded-2xl border-2 border-border-muted bg-surface-800/70 px-4 py-3 text-[0.95rem] text-foreground shadow-2xl backdrop-blur-sm sm:top-4 sm:rounded-4xl sm:px-6 sm:py-4 sm:text-[1.175rem]",
         styles["main-nav"],
       )}
     >
@@ -16,13 +16,13 @@ export default function Navbar() {
 
       <ul className="flex items-center gap-3 sm:gap-6">
         <li>
-          <NavLink to="/">Dashboard</NavLink>
+          <NavLink to="/" className={({ isActive }) => clsx(isActive ? "text-foreground" : "text-foreground-muted hover:text-foreground")}>Dashboard</NavLink>
         </li>
         <li>
-          <NavLink to="/employees">Employees</NavLink>
+          <NavLink to="/employees" className={({ isActive }) => clsx(isActive ? "text-foreground" : "text-foreground-muted hover:text-foreground")}>Employees</NavLink>
         </li>
         <li>
-          <NavLink to="/policies">Policies</NavLink>
+          <NavLink to="/policies" className={({ isActive }) => clsx(isActive ? "text-foreground" : "text-foreground-muted hover:text-foreground")}>Policies</NavLink>
         </li>
       </ul>
     </nav>

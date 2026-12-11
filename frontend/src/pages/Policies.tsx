@@ -181,7 +181,7 @@ export default function Policies() {
   }
 
   return (
-    <section className="w-[min(72rem,94vw)] overflow-hidden rounded-2xl border-2 border-border-default bg-surface-700 sm:rounded-4xl sm:border-4 mt-10">
+    <section className="w-[min(72rem,94vw)] overflow-hidden rounded-2xl border-2 border-border-default bg-surface-700 text-foreground sm:rounded-4xl sm:border-4 mt-10">
       <article>
         <Header
           subject="Policy"
@@ -202,7 +202,7 @@ export default function Policies() {
           {title}
         </Header>
       </article>
-      <hr />
+      <hr className="border-border-muted" />
       <article>
         <Table
           tableName="Policies"
