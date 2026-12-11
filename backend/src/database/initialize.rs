@@ -1,9 +1,11 @@
 use dotenvy::dotenv;
 use once_cell::sync::OnceCell;
+use serde::Deserialize;
 use std::env;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use surrealdb::engine::remote::ws::{Client, Ws, Wss};
 use surrealdb::opt::auth::Root;
+use surrealdb::types::{RecordId, SurrealValue};
 use surrealdb::Surreal;
 
 /// Pool of independent WebSocket connections to SurrealDB.
@@ -37,6 +39,42 @@ async fn connect(db_url_is_tls: bool, addr: &str, user: &str, pass: &str, ns: &s
         .map_err(|e| anyhow::anyhow!("Failed to use namespace '{ns}' / database '{name}': {e}"))?;
 
     Ok(db)
+}
+
+#[derive(Debug, Deserialize, SurrealValue)]
+struct EmployeeNumberRow {
+    id: RecordId,
+    employee_id: Option<i32>,
+}
+
+/// Older employee rows were created before the integer `employee_id` field
+/// existed. Give them stable numbers in email order so policies can reference
+/// them.
+async fn backfill_employee_numbers(db: &Surreal<Client>) -> anyhow::Result<()> {
+    let mut response = db
+        .query("SELECT id, employee_id FROM employees ORDER BY email ASC;")
+        .await?;
+    let rows: Vec<EmployeeNumberRow> = response.take(0)?;
+
+    let mut next = rows
+        .iter()
+        .filter_map(|row| row.employee_id)
+        .max()
+        .unwrap_or(0)
+        + 1;
+
+    for row in rows {
+        if row.employee_id.is_some() {
+            continue;
+        }
+        db.query("UPDATE $id SET employee_id = $employee_id;")
+            .bind(("id", row.id))
+            .bind(("employee_id", next))
+            .await?;
+        next += 1;
+    }
+
+    Ok(())
 }
 
 pub async fn init_db() -> anyhow::Result<()> {
@@ -88,6 +126,18 @@ pub async fn init_db() -> anyhow::Result<()> {
         .await
     {
         eprintln!("Warning: could not create unique index on employees.email (duplicate rows?): {e}");
+    }
+
+    // The integer id shown in the UI and referenced by policies.employee_id.
+    if let Err(e) = db
+        .query("DEFINE INDEX IF NOT EXISTS unique_employee_number ON employees FIELDS employee_id UNIQUE;")
+        .await
+    {
+        eprintln!("Warning: could not create unique index on employees.employee_id: {e}");
+    }
+
+    if let Err(e) = backfill_employee_numbers(&db).await {
+        eprintln!("Warning: could not backfill employee numbers: {e}");
     }
 
     // Additional pooled connections (see DB_POOL). Failing to open one is

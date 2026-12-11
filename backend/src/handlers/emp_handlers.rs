@@ -74,7 +74,7 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
     let emp_record = emp_record_option.ok_or(AppError::NotExists)?;
     EMPLOYEES.invalidate();
     EMPLOYEE_COUNT.invalidate();
-    let emp_id = EmployeeId { id: emp_record.id };
+    let emp_id = EmployeeId { id: emp_record.id, employee_id: emp_record.employee_id };
 
     Ok(HttpResponse::Created().json(emp_id))
 }
