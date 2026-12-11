@@ -7,24 +7,34 @@ interface EmployeesState {
   data: Employee[];
   loading: boolean;
   error: string | null;
+  // True once a fetch has succeeded; page mounts dispatch fetchEmployees on
+  // every visit, so skip the network round trip when data is already here.
+  // Mutations keep `data` up to date locally, so it stays coherent.
+  fetched: boolean;
 }
 
 const initialState: EmployeesState = {
   data: [],
   loading: false,
   error: null,
+  fetched: false,
 };
 
 // Async thunks
 export const fetchEmployees = createAsyncThunk(
   "employees/fetchAll",
-  async (_, { rejectWithValue }) => {
+  async (_arg: { force?: boolean } | undefined, { rejectWithValue }) => {
     try {
       const response = await employeeApi.getAll();
       return response.data;
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error, "Failed to fetch employees"));
     }
+  },
+  {
+    condition: (arg, { getState }) =>
+      arg?.force === true ||
+      !(getState() as { employees: EmployeesState }).employees.fetched,
   }
 );
 
@@ -87,6 +97,7 @@ const employeesSlice = createSlice({
       })
       .addCase(fetchEmployees.fulfilled, (state, action) => {
         state.loading = false;
+        state.fetched = true;
         state.data = action.payload;
       })
       .addCase(fetchEmployees.rejected, (state, action) => {

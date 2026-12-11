@@ -7,23 +7,33 @@ interface PoliciesState {
   data: Policy[];
   loading: boolean;
   error: string | null;
+  // True once a fetch has succeeded; page mounts dispatch fetchPolicies on
+  // every visit, so skip the network round trip when data is already here.
+  // Mutations keep `data` up to date locally, so it stays coherent.
+  fetched: boolean;
 }
 
 const initialState: PoliciesState = {
   data: [],
   loading: false,
   error: null,
+  fetched: false,
 };
 
 export const fetchPolicies = createAsyncThunk(
   "policies/fetchAll",
-  async (_, { rejectWithValue }) => {
+  async (_arg: { force?: boolean } | undefined, { rejectWithValue }) => {
     try {
       const response = await policyApi.getAll();
       return response.data;
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error, "Failed to fetch policies"));
     }
+  },
+  {
+    condition: (arg, { getState }) =>
+      arg?.force === true ||
+      !(getState() as { policies: PoliciesState }).policies.fetched,
   }
 );
 
@@ -32,7 +42,7 @@ export const createPolicy = createAsyncThunk(
   async (policyData: CreatePolicyData, { rejectWithValue, dispatch }) => {
     try {
       await policyApi.create(policyData);
-      dispatch(fetchPolicies());
+      dispatch(fetchPolicies({ force: true }));
       return null;
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error, "Failed to create policy"));
@@ -48,7 +58,7 @@ export const updatePolicyAsync = createAsyncThunk(
   ) => {
     try {
       await policyApi.update(id, data);
-      dispatch(fetchPolicies());
+      dispatch(fetchPolicies({ force: true }));
       return { id, data };
     } catch (error: unknown) {
       return rejectWithValue(getApiErrorMessage(error, "Failed to update policy"));
@@ -84,6 +94,7 @@ const policiesSlice = createSlice({
       })
       .addCase(fetchPolicies.fulfilled, (state, action) => {
         state.loading = false;
+        state.fetched = true;
         state.data = action.payload;
       })
       .addCase(fetchPolicies.rejected, (state, action) => {
