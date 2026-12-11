@@ -20,7 +20,6 @@ pub struct Policy {
 
 #[derive(Serialize, Deserialize, Debug, SurrealValue)]
 pub struct PolicyData {
-    pub id: RecordId,
     pub employee_id: i32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<Name>,

@@ -59,14 +59,16 @@ fn validate_policy_update(data: &PolicyUpdateData) -> Result<(), AppError> {
     Ok(())
 }
 
-async fn employee_exists(db: &surrealdb::Surreal<surrealdb::engine::remote::ws::Client>, id: &surrealdb::types::RecordId) -> Result<bool, AppError> {
-    if id.table.as_str() != "employees" {
-        return Ok(false);
-    }
-    let found: Option<Employee> = db.select(id.clone())
+async fn employee_exists(db: &surrealdb::Surreal<surrealdb::engine::remote::ws::Client>, employee_id: i32) -> Result<bool, AppError> {
+    let mut response = db
+        .query("SELECT * FROM employees WHERE employee_id = $employee_id LIMIT 1;")
+        .bind(("employee_id", employee_id))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
-    Ok(found.is_some())
+    let employee: Option<Employee> = response
+        .take(0)
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+    Ok(employee.is_some())
 }
 
 pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, AppError> {
@@ -74,7 +76,7 @@ pub async fn add_policy(policy: web::Json<PolicyData>) -> Result<HttpResponse, A
     validate_policy_data(&policy_data, true)?;
     let db = get_db();
 
-    if !employee_exists(db, &policy_data.id).await? {
+    if !employee_exists(db, policy_data.employee_id).await? {
         return Err(AppError::IncorrectDataFormat(
             "employee_id does not reference an existing employee".to_string(),
         ));
@@ -150,7 +152,7 @@ pub async fn update_policy(policy: web::Json<PolicyUpdateData>, id: web::Path<St
     let record_id = id.into_inner();
 
     let db = get_db();
-    if let Some(id) = &new_policy.id && !employee_exists(db, id).await? {
+    if let Some(employee_id) = new_policy.employee_id && !employee_exists(db, employee_id).await? {
         return Err(AppError::IncorrectDataFormat(
             "employee_id does not reference an existing employee".to_string(),
         ));

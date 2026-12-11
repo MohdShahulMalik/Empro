@@ -110,7 +110,23 @@ pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppEr
 pub async fn delete_emp(id: web::Path<String>) -> Result<HttpResponse, AppError> {
     let record_id = id.into_inner();
     let db = get_db();
-    let deleted: Option<Employee> = db.delete(("employees", record_id.clone()))
+
+    let existing: Option<Employee> = db
+        .select(("employees", record_id.clone()))
+        .await
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+    let Some(employee) = existing else {
+        return Err(AppError::NotExists);
+    };
+
+    // Cascade: remove policies that reference the deleted employee so the
+    // database is never left with dangling employee_id references.
+    db.query("DELETE policies WHERE employee_id = $employee_id")
+        .bind(("employee_id", employee.employee_id))
+        .await
+        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+
+    let deleted: Option<Employee> = db.delete(("employees", record_id))
         .await
         .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
 
@@ -118,13 +134,7 @@ pub async fn delete_emp(id: web::Path<String>) -> Result<HttpResponse, AppError>
         return Err(AppError::NotExists);
     }
 
-    // Cascade: remove policies that reference the deleted employee so the
-    // database is never left with dangling employee_id references.
-    db.query("DELETE policies WHERE employee_id = $employee")
-        .bind(("employee", surrealdb::types::RecordId::new("employees", record_id)))
-        .await
-        .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
-
+    // The cascade above also removed this employee's policies.
     EMPLOYEES.invalidate();
     EMPLOYEE_COUNT.invalidate();
     POLICIES.invalidate();
