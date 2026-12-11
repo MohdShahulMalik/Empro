@@ -22,7 +22,13 @@ import { fetchEmployees } from "../store/employeesSlice";
 
 export default function Policies() {
   const [searchParams] = useSearchParams();
-  const userId = searchParams.get("userId");
+  const empIdParam = searchParams.get("empId");
+  const parsedEmpId =
+    empIdParam !== null && empIdParam.trim() !== ""
+      ? Number(empIdParam)
+      : null;
+  const empId =
+    parsedEmpId !== null && Number.isInteger(parsedEmpId) ? parsedEmpId : null;
 
   const dispatch = useAppDispatch();
   const { data: policiesData, loading, error } = useAppSelector(
@@ -36,6 +42,11 @@ export default function Policies() {
   const addPolicyModalRef = useRef<ModalHandle>(null);
   const editPolicyModalRef = useRef<ModalHandle>(null);
   const deletingPolicyModalRef = useRef<ConfirmModalHandle>(null);
+
+  const selectedEmployee =
+    empId === null
+      ? undefined
+      : employeesData.find((employee) => employee.employee_id === empId);
 
   useEffect(() => {
     dispatch(fetchPolicies());
@@ -82,7 +93,13 @@ export default function Policies() {
   };
 
   const handleOpenAddPolicyModal = () => {
-    addPolicyModalRef.current?.open();
+    if (selectedEmployee) {
+      addPolicyModalRef.current?.open({
+        "0": `${selectedEmployee.name.first_name} ${selectedEmployee.name.last_name}`,
+      });
+    } else {
+      addPolicyModalRef.current?.open();
+    }
   };
 
   const handleOpenEditPolicyModal = (id: string) => {
@@ -141,11 +158,19 @@ export default function Policies() {
       status.includes(term);
 
     const statusMatch = statusFilter === "" || policy.status === statusFilter;
+    const employeeMatch = empId === null || policy.employee_id === empId;
 
-    const userMatch = !userId || policy.employee_id.key.String === userId;
-
-    return searchMatch && statusMatch && userMatch;
+    return searchMatch && statusMatch && employeeMatch;
   });
+
+  const title =
+    empId === null
+      ? "Policies"
+      : `Policies for ${
+          selectedEmployee
+            ? `${selectedEmployee.name.first_name} ${selectedEmployee.name.last_name}`
+            : `Employee #${empId}`
+        }`;
 
   if (loading && policiesData.length === 0) {
     return <div className="p-8 text-center text-foreground">Loading policies...</div>;
@@ -174,7 +199,7 @@ export default function Policies() {
           onDropdownChange={onStatusFilterChange}
           dropdownPlaceholder="Filter by Status"
         >
-          Policies
+          {title}
         </Header>
       </article>
       <hr />
@@ -192,6 +217,7 @@ export default function Policies() {
         config={policyFormConfig}
         onClick={handleAddingPolicies}
         employees={employeesData}
+        disabled={empId !== null}
       />
       <Modal
         heading="Edit Policies"

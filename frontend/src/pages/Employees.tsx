@@ -98,8 +98,8 @@ export default function Employees() {
     setRoleFilter(e.target.value);
   };
 
-  const handleViewPolicies = (id: string) => {
-    navigate(`/policy-search?userId=${id}`);
+  const handleViewPolicies = (employeeId: string) => {
+    navigate(`/policies?empId=${employeeId}`);
   };
 
   const roleOptions = Array.from(

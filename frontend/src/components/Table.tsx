@@ -108,7 +108,11 @@ export default function Table(props: TableProps) {
                         <Button
                           text="View Policies"
                           size="small"
-                          onClick={() => props.onViewPoliciesClick?.(recordId)}
+                          onClick={() =>
+                            props.onViewPoliciesClick?.(
+                              String((row as Employee).employee_id ?? recordId),
+                            )
+                          }
                         />
                       )}
                       <Button
