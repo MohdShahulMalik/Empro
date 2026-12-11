@@ -11,6 +11,7 @@ anyhow = "1.0.100"
 config = "0.15.18"
 dotenvy = "0.15.7"
 once_cell = "1.21.3"
+rand = "0.9"
 serde = "1.0.228"
 surrealdb = { version = "3.3.5", features = ["protocol-ws"] }
 thiserror = "2.0.17"

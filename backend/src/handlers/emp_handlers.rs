@@ -1,10 +1,34 @@
 use actix_web::{web, HttpResponse};
+use rand::Rng;
 use crate::{
     cache::{EMPLOYEE_COUNT, EMPLOYEES, POLICIES, POLICY_COUNT},
     database::initialize::get_db,
     error::AppError,
     models::{emp::{Employee, EmployeeData, EmployeeId}, utils::{Count, present_fields}},
 };
+
+/// Generate a random, positive integer id that is not already used by another
+/// employee. The database also enforces uniqueness with an index.
+async fn generate_employee_id(
+    db: &surrealdb::Surreal<surrealdb::engine::remote::ws::Client>,
+) -> Result<i32, AppError> {
+    let mut rng = rand::rng();
+    for _ in 0..100 {
+        let candidate: i32 = rng.random_range(1_000_000..=999_999_999);
+        let mut response = db
+            .query("SELECT employee_id FROM employees WHERE employee_id = $employee_id LIMIT 1;")
+            .bind(("employee_id", candidate))
+            .await
+            .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+        let existing: Option<i32> = response
+            .take((0, "employee_id"))
+            .map_err(|e| AppError::DatabaseError(Box::new(e)))?;
+        if existing.is_none() {
+            return Ok(candidate);
+        }
+    }
+    Err(AppError::Internal)
+}
 
 fn validate_employee_data(data: &EmployeeData, require_all: bool) -> Result<(), AppError> {
     let invalid = |field: &str| AppError::IncorrectDataFormat(format!("{field} must not be empty"));
@@ -57,9 +81,13 @@ fn is_duplicate_email(err: &surrealdb::Error) -> bool {
 }
 
 pub async fn add_emp(emp: web::Json<EmployeeData>) -> Result<HttpResponse, AppError> {
-    let emp_data: EmployeeData = emp.into_inner();
+    let mut emp_data: EmployeeData = emp.into_inner();
     validate_employee_data(&emp_data, true)?;
     let db = get_db();
+
+    // Random, human-friendly integer id that is independent of the
+    // SurrealDB record id.
+    emp_data.employee_id = Some(generate_employee_id(db).await?);
 
     let emp_record_option: Option<Employee> = db.create("employees")
         .content(present_fields(emp_data))
@@ -141,7 +169,9 @@ pub async fn get_emp_no() -> Result<HttpResponse, AppError>{
 }
 
 pub async fn update_emp(emp: web::Json<EmployeeData>, id: web::Path<String>) -> Result<HttpResponse, AppError> {
-    let new_emp: EmployeeData = emp.into_inner();
+    let mut new_emp: EmployeeData = emp.into_inner();
+    // The integer employee id is immutable once assigned.
+    new_emp.employee_id = None;
     validate_employee_data(&new_emp, false)?;
     let record_id = id.into_inner();
 

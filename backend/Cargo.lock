@@ -842,6 +842,7 @@ dependencies = [
  "config",
  "dotenvy",
  "once_cell",
+ "rand 0.9.5",
  "serde",
  "surrealdb",
  "thiserror",
