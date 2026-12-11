@@ -53,7 +53,6 @@ export default function Policies() {
     }
 
     const { first_name, last_name } = splitFullName(formData["1"]);
-    
 
     const policyData = {
       name: {
@@ -98,10 +97,12 @@ export default function Policies() {
       "0": owner
         ? `${owner.name.first_name} ${owner.name.last_name}`
         : "",
-      "1": `${policy.name.first_name} ${policy.name.last_name}`.trim(),
-      "2": policy.plan,
-      "3": policy.status,
-      "4": policy.effective_date,
+      "1": `${policy.name?.first_name ?? ""} ${
+        policy.name?.last_name ?? ""
+      }`.trim(),
+      "2": policy.plan ?? "",
+      "3": policy.status ?? "",
+      "4": policy.effective_date ?? "",
     };
     editPolicyModalRef.current?.open(initialData);
   };
@@ -126,13 +127,18 @@ export default function Policies() {
   };
 
   const filteredPoliciesData = policiesData.filter((policy) => {
+    const fullName = `${policy.name?.first_name ?? ""} ${
+      policy.name?.last_name ?? ""
+    }`.toLowerCase();
+    const plan = (policy.plan ?? "").toLowerCase();
+    const status = (policy.status ?? "").toLowerCase();
+    const term = searchTerm.toLowerCase();
+
     const searchMatch =
       searchTerm === "" ||
-      `${policy.name.first_name} ${policy.name.last_name}`
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
-      policy.plan.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      policy.status.toLowerCase().includes(searchTerm.toLowerCase());
+      fullName.includes(term) ||
+      plan.includes(term) ||
+      status.includes(term);
 
     const statusMatch = statusFilter === "" || policy.status === statusFilter;
 
