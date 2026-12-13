@@ -22,24 +22,25 @@ export default function Header(props: HeaderProps) {
       className={clsx(
         "app-header",
         clientClassName,
-        "flex w-full flex-col gap-3 px-4 py-4 text-foreground sm:px-6 md:flex-row md:items-center md:justify-between md:gap-4",
+        "flex w-full flex-row flex-wrap items-center justify-between gap-3 px-4 py-4 text-foreground sm:px-6",
       )}
     >
-      <h1 className="text-xl font-bold sm:text-2xl lg:text-3xl">{props.children}</h1>
-      <div className="flex w-full flex-wrap items-center gap-2 sm:gap-3 md:w-auto md:justify-end">
-        <SearchInput onChange={props.onChange} subject={props.subject}/>
+      <h1 className="max-w-full shrink-0 text-xl font-bold text-balance break-words sm:text-2xl lg:text-3xl">{props.children}</h1>
+      <div className="flex w-full flex-wrap items-center gap-2 sm:gap-3 min-[640px]:w-auto">
+        <SearchInput className="basis-full min-[640px]:basis-auto" onChange={props.onChange} subject={props.subject}/>
         {props.dropdownOptions &&
           props.onDropdownChange &&
           props.dropdownValue !== undefined &&
           props.dropdownPlaceholder && (
             <Dropdown
+              className="basis-full min-[640px]:basis-auto"
               options={props.dropdownOptions}
               value={props.dropdownValue}
               onChange={props.onDropdownChange}
               placeholder={props.dropdownPlaceholder}
             />
           )}
-        {props.button}
+        <div className="flex basis-full min-[640px]:basis-auto">{props.button}</div>
       </div>
     </header>
   );
