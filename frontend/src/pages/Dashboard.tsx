@@ -7,6 +7,12 @@ import "@flaticon/flaticon-uicons/css/all/all.css";
 import Button from "../components/Button";
 import { NavLink } from "react-router-dom";
 
+const cardClassName = clsx(
+  "dashboard-card flex items-center justify-center gap-4 rounded-2xl border-t-4 border-t-accent bg-surface-700 p-4 text-lg sm:rounded-4xl sm:text-xl xl:text-2xl",
+  styles["cool-shadow"],
+  styles["gradient"],
+);
+
 export default function Dashboard() {
   const [totalEmployees, setTotalEmployees] = useState<number>(0);
   const [totalPolicies, setTotalPolicies] = useState<number>(0);
@@ -37,55 +43,39 @@ export default function Dashboard() {
   }
 
   return (
-    <div
-      className={clsx(
-        "grid w-[min(72rem,94vw)] place-items-center-safe gap-6 rounded-2xl bg-surface-800 p-4 sm:gap-8 sm:rounded-4xl sm:p-8 fixed top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] sm:top-[50%] sm:left-[50%] sm:-translate-x-[50%] sm:-translate-y-[50%]",
-      )}
-    >
-      <div className="flex w-[min(45rem,65svw)] flex-col gap-4 sm:flex-row sm:gap-6">
-        <div
-          className={clsx(
-            "flex min-h-[9rem] w-full items-center justify-center gap-4 rounded-2xl border-t-4 border-surface-700 border-t-accent bg-surface-700 p-4 text-lg sm:min-h-[12rem] sm:text-xl xl:text-2xl lg:h-[30svh] sm:rounded-4xl",
-            styles["cool-shadow"],
-            styles["gradient"],
-          )}
-        >
+    <div className="dashboard-panel grid w-[min(72rem,94vw)] place-items-center gap-6 rounded-2xl bg-surface-800 p-4 sm:gap-8 sm:rounded-4xl sm:p-8">
+      <div className="dashboard-cards grid w-[min(45rem,65svw)] gap-4 sm:gap-6">
+        <div className={cardClassName}>
           <i
             className={clsx(
               "fi fi-rr-user-trust shrink-0 text-4xl xl:text-5xl text-foreground-muted",
             )}
           ></i>
-          <div className={clsx("font-bold text-foreground")}>
+          <div className="min-w-0 font-bold text-foreground wrap-anywhere">
             <p>Total Employees</p>
             <p>{totalEmployees}</p>
           </div>
         </div>
 
-        <div
-          className={clsx(
-            "flex min-h-[9rem] w-full items-center justify-center gap-4 rounded-2xl border-t-4 border-t-accent bg-surface-700 p-4 text-lg sm:min-h-[12rem] sm:text-xl xl:text-2xl lg:h-[30svh] sm:rounded-4xl",
-            styles["cool-shadow"],
-            styles["gradient"],
-          )}
-        >
+        <div className={cardClassName}>
           <i
             className={clsx(
               "fi fi-rs-memo-circle-check shrink-0 text-4xl xl:text-5xl text-foreground-muted",
             )}
           ></i>
-          <div className={clsx("font-bold text-foreground")}>
+          <div className="min-w-0 font-bold text-foreground wrap-anywhere">
             <p>Total Policies</p>
             <p>{totalPolicies}</p>
           </div>
         </div>
       </div>
 
-      <div className={clsx("mt-2 flex flex-wrap justify-center gap-3 sm:justify-start sm:gap-4")}>
+      <div className="dashboard-actions mt-2 flex flex-wrap justify-center gap-3 sm:gap-4">
         <NavLink to="/employees">
-          <Button text="Employees" size="medium" className="font-bold" />
+          <Button text="Employees" size="medium" className="min-h-11 font-bold" />
         </NavLink>
         <NavLink to="/policies">
-          <Button text="Policies" size="medium" className="font-bold" />
+          <Button text="Policies" size="medium" className="min-h-11 font-bold" />
         </NavLink>
       </div>
     </div>

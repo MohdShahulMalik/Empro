@@ -6,3 +6,49 @@ main {
   padding: 0.5rem 0 3rem;
   box-sizing: border-box;
 }
+
+.app-layout:has(> main > .dashboard-panel) {
+  display: grid;
+  /* Equal space above and below the panel, with room for the navbar on short screens. */
+  grid-template-rows: minmax(max-content, 1fr) auto minmax(0, 1fr);
+  /* Balance the 1rem of page padding above the layout. */
+  height: calc(100svh - 1rem);
+  min-height: min-content;
+  padding-bottom: 1rem;
+}
+
+.app-layout:has(> main > .dashboard-panel) > nav {
+  align-self: start;
+  margin-bottom: 0.5rem;
+}
+
+main:has(> .dashboard-panel) {
+  padding: 0;
+}
+
+.dashboard-card {
+  min-height: 9rem;
+}
+
+@media (min-width: 40rem), (min-width: 30rem) and (orientation: landscape) {
+  .dashboard-cards {
+    width: min(100%, clamp(28rem, 65svw, 45rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-card {
+    aspect-ratio: 3 / 2;
+    min-height: min-content;
+  }
+}
+
+@media (max-height: 32rem) {
+  .dashboard-panel {
+    gap: clamp(0.75rem, 3svh, 1rem);
+    padding: clamp(0.75rem, 3svh, 1rem);
+  }
+
+  .dashboard-actions {
+    margin-top: 0;
+  }
+}
